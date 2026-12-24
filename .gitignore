@@ -1,0 +1,18 @@
+# Build & IDE outputs
+bin/
+obj/
+Build/
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Local system backups & machine-specific helper scripts (never commit personal service dumps)
+Backups/
+create-backup.ps1
+apply-blocklist.ps1
+scan_*_raw.json
+
+# Temp NuGet/AppData folders
+.appdata/
+.nuget/
