@@ -2,6 +2,12 @@
 
 Lightweight, monochrome OLED Windows 11 utility for switching display refresh rates, power profiles, CPU boost, transparency, and Windows Battery Saver — with zero background services, zero polling timers, and full user-configurable profiles.
 
+## Download
+
+Get the latest pre-built Windows binary from the **[GitHub Releases](https://github.com/jbrunner-ch/PowerOpt/releases/latest)** page:
+1. Download `PowerOpt-v1.0.0-win-x64.zip` and extract it.
+2. Run `PowerOpt.exe` (or `PowerOpt.exe --minimized` to start in the system tray).
+
 ## Features
 
 - **Pure `#000000` OLED UI:** Flat, native-feeling monochrome dark design without gradients, shadows, or animations.
