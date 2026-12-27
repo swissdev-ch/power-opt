@@ -64,10 +64,12 @@ jobs:
 
           Copy-Item "Build\Installer\PowerOpt-Setup-v$ver-win-x64.exe" "release-assets\"
 
-          Get-ChildItem "release-assets\*" -File | ForEach-Object {
-            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$h  $($_.Name)"
-          } | Out-File -FilePath "release-assets\SHA256SUMS.txt" -Encoding ASCII
+          $assets = Get-ChildItem "release-assets\*" -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" }
+          $lines = foreach ($f in $assets) {
+            $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($f.Name)"
+          }
+          $lines | Out-File -FilePath "release-assets\SHA256SUMS.txt" -Encoding ASCII
 
           Get-ChildItem "release-assets"
 
