@@ -4,7 +4,7 @@ Ultra-lightweight, **native Rust + Win32** Windows 11 power & display utility fo
 
 ## Download & Install
 
-Get the latest pre-built release from **[GitHub Releases](https://github.com/jbrunner-ch/PowerOpt/releases/latest)** (built transparently via GitHub Actions with `SHA256SUMS.txt`):
+Get the latest pre-built release from **[GitHub Releases](https://github.com/jbrunner-ch/power-opt/releases/latest)** (built transparently via GitHub Actions with `SHA256SUMS.txt`):
 
 - **Windows Installer (Recommended):** `PowerOpt-Setup-v2.0.1-win-x64.exe` — installs to `C:\Program Files\PowerOpt`, creates a Start Menu shortcut, optional silent tray autostart, and a clean Windows uninstaller.
 - **Portable ZIP:** `PowerOpt-v2.0.1-portable-win-x64.zip` — extract and run `PowerOpt.exe` (zero dependencies).

@@ -4,7 +4,7 @@
 #define MyAppName "PowerOpt"
 #define MyAppVersion "2.0.1"
 #define MyAppPublisher "PowerOpt Contributors"
-#define MyAppURL "https://github.com/jbrunner-ch/PowerOpt"
+#define MyAppURL "https://github.com/jbrunner-ch/power-opt"
 #define MyAppExeName "PowerOpt.exe"
 
 [Setup]
