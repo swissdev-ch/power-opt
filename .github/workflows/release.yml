@@ -1,0 +1,82 @@
+name: Release Build (Rust + Inno Setup)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: poweropt-rs
+
+      - name: Build native Rust release binary
+        working-directory: poweropt-rs
+        run: cargo build --release --locked
+
+      - name: Extract version from tag or Cargo.toml
+        id: meta
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $ver = $env:GITHUB_REF_NAME.TrimStart('v')
+          } else {
+            $ver = "2.0.0"
+          }
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DMyAppVersion=${{ steps.meta.outputs.version }}" "installer\PowerOpt.iss"
+
+      - name: Package portable ZIP and generate SHA256SUMS
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          $portableStage = "release-assets\portable"
+          New-Item -ItemType Directory -Force $portableStage | Out-Null
+          Copy-Item "poweropt-rs\target\release\PowerOpt.exe", "LICENSE", "README.md" $portableStage
+          $zipPath = "release-assets\PowerOpt-v$ver-portable-win-x64.zip"
+          Compress-Archive -Path "$portableStage\*" -DestinationPath $zipPath -Force
+          Remove-Item -Recurse -Force $portableStage
+
+          Copy-Item "Build\Installer\PowerOpt-Setup-v$ver-win-x64.exe" "release-assets\"
+
+          Get-ChildItem "release-assets\*" -File | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)"
+          } | Out-File -FilePath "release-assets\SHA256SUMS.txt" -Encoding ASCII
+
+          Get-ChildItem "release-assets"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/PowerOpt-Setup-v${{ steps.meta.outputs.version }}-win-x64.exe
+            release-assets/PowerOpt-v${{ steps.meta.outputs.version }}-portable-win-x64.zip
+            release-assets/SHA256SUMS.txt
+          generate_release_notes: true
