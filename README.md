@@ -1,31 +1,32 @@
 # PowerOpt
 
-Lightweight, monochrome OLED Windows 11 utility for switching display refresh rates, power profiles, CPU boost, transparency, and Windows Battery Saver — with zero background services, zero polling timers, and full user-configurable profiles.
+Lightweight, minimalist Windows 11 power & display utility for **any laptop or desktop** (LCD, Mini-LED, OLED, SDR & HDR displays). Switch display refresh rates, HDR, power plans, CPU Turbo Boost, max CPU state, brightness, transparency, and Windows Battery Saver — with zero background services, zero polling timers, and fully customizable profiles.
 
 ## Download
 
 Get the latest pre-built Windows binary from the **[GitHub Releases](https://github.com/jbrunner-ch/PowerOpt/releases/latest)** page:
-1. Download `PowerOpt-v1.0.0-win-x64.zip` and extract it.
+1. Download `PowerOpt-v1.1.0-win-x64.zip` and extract it.
 2. Run `PowerOpt.exe` (or `PowerOpt.exe --minimized` to start in the system tray).
 
 ## Features
 
-- **Pure `#000000` OLED UI:** Flat, native-feeling monochrome dark design without gradients, shadows, or animations.
-- **Minimal Resource Footprint:** Built with pure WPF + native Win32 (`ChangeDisplaySettingsEx`, `GetSystemPowerStatus`, `WM_POWERBROADCAST`, `Shell_NotifyIconW`, `K32EmptyWorkingSet`) — no `System.Windows.Forms`, no `System.Drawing`, no background Windows service, no polling loops.
-- **4 Switchable States:**
-  - **Eco Mode:** e.g. 60 Hz, Power Saver / Best Power Efficiency, Battery Saver ON, optional CPU Turbo Boost OFF & Windows Transparency OFF.
-  - **Balanced:** e.g. 60 Hz display savings with Balanced CPU performance and Battery Saver OFF.
-  - **Performance:** e.g. 120 Hz, High Performance / Best Performance overlay, Battery Saver OFF.
+- **Minimal Dark UI:** Clean, flat `#000000` monochrome interface without gradients, animations, or visual clutter.
+- **Minimal Resource Footprint:** Pure WPF + native Win32 (`ChangeDisplaySettingsEx`, `DisplayConfig` HDR API, `GetSystemPowerStatus`, `WM_POWERBROADCAST`, `Shell_NotifyIconW`, `K32EmptyWorkingSet`) — no `System.Windows.Forms`, no `System.Drawing`, no background Windows service, no polling loops.
+- **5 Switchable States:**
+  - **Eco Mode:** Maximum battery life (e.g. 60 Hz, HDR off, Power Saver, Battery Saver on, CPU Turbo Boost off, Max CPU 70%, Transparency off).
+  - **Entertainment:** Designed for streaming (Netflix, Disney+, YouTube, movies) — **HDR enabled** & 60 Hz for top screen quality while aggressively saving CPU/fan power (Power Saver, CPU Boost off, Max CPU 70%).
+  - **Balanced:** Display savings (e.g. 60 Hz) paired with Balanced CPU performance and Battery Saver off.
+  - **Performance:** High refresh rate (e.g. 120 Hz+), High / Best Performance, full CPU boost, and Battery Saver off.
   - **Off (Windows Default):** Hands full control back to Windows defaults.
-- **Customizable Profiles (with JSON Export/Import):**
-  - Every mode's refresh rate (auto-detected from your display), power plan/overlay, Battery Saver threshold, CPU Turbo Boost policy, and transparency behavior can be customized per profile.
-  - Includes built-in presets (*Default (Neutral)*, *Max Battery*, *Gaming / Docked*) plus duplicate, rename, delete, export, and import.
+- **Universal Per-Mode Options & Customizable Profiles (JSON Export/Import):**
+  - Configure every mode individually: **Refresh Rate** (auto-detected from your display), **HDR (On/Off/Unchanged)**, **Windows Power Plan / Overlay**, **Battery Saver**, **CPU Turbo Boost**, **Max CPU State (%)**, **Windows Transparency**, and optional **Display Brightness** (defaults to `Unchanged` so ambient light sensors remain untouched).
+  - Built-in presets (*Default (Neutral)*, *Max Battery*, *Gaming / Docked*) plus duplicate, rename, delete, export, and import.
 - **Conflict-Free AC/DC Auto-Rules:**
-  - Separate rules for unplugging (DC) and plugging in (AC), defaulting to **Off (Windows-Standard)** on fresh installs so Windows power settings are never overridden unexpectedly.
+  - Independent rules for unplugging (DC) and plugging in (AC), defaulting to **Off (Windows Default)** on fresh installs.
 - **Native System-Tray & Autostart:**
-  - Optional minimize-to-tray (intercepted cleanly via `WM_SYSCOMMAND` / `SC_MINIMIZE`), optional close-to-tray, right-click mode switcher, and `--minimized` autostart toggle.
+  - Reliable `WM_SYSCOMMAND` (`SC_MINIMIZE`) minimize-to-tray, optional close-to-tray, right-click mode switcher, and `--minimized` autostart toggle.
 - **Built-in System Scanner & Rollback (Defender-Protected):**
-  - Scans dispensable OEM/telemetry/updater services and startup entries, creates automatic JSON backups and a PowerShell rollback script before any change.
+  - Scans dispensable OEM/telemetry/updater services and startup items with automatic JSON backups and a PowerShell rollback script before any change.
   - **Hard Safety Guard:** Microsoft Defender / Windows Security (`WinDefend`, `WdNisSvc`, `MDCoreSvc`, `SecurityHealthService`, etc.) is strictly excluded and can never be modified.
 
 ## Build from Source

@@ -83,6 +83,13 @@ public partial class MainWindow : Window
             hzChoices.Add(new ChoiceItem<int>(r, $"{r} Hz"));
         CmbModeHz.ItemsSource = hzChoices;
 
+        CmbModeHdr.ItemsSource = new[]
+        {
+            new ChoiceItem<HdrOption>(HdrOption.Unchanged, "Unchanged"),
+            new ChoiceItem<HdrOption>(HdrOption.Enable, "Enable (HDR On)"),
+            new ChoiceItem<HdrOption>(HdrOption.Disable, "Disable (SDR)")
+        };
+
         CmbModePlan.ItemsSource = new[]
         {
             new ChoiceItem<PowerPlanOption>(PowerPlanOption.Unchanged, "Unchanged"),
@@ -106,6 +113,17 @@ public partial class MainWindow : Window
             new ChoiceItem<CpuBoostOption>(CpuBoostOption.Enable, "Enable (Windows default)")
         };
 
+        CmbModeMaxCpu.ItemsSource = new[]
+        {
+            new ChoiceItem<int>(0, "Unchanged"),
+            new ChoiceItem<int>(50, "50% (ultra-quiet)"),
+            new ChoiceItem<int>(60, "60%"),
+            new ChoiceItem<int>(70, "70% (recommended for Eco / Video)"),
+            new ChoiceItem<int>(80, "80%"),
+            new ChoiceItem<int>(90, "90%"),
+            new ChoiceItem<int>(100, "100% (Full CPU)")
+        };
+
         CmbModeTransparency.ItemsSource = new[]
         {
             new ChoiceItem<TransparencyOption>(TransparencyOption.Unchanged, "Unchanged"),
@@ -113,10 +131,22 @@ public partial class MainWindow : Window
             new ChoiceItem<TransparencyOption>(TransparencyOption.Restore, "Restore original setting")
         };
 
+        CmbModeBrightness.ItemsSource = new[]
+        {
+            new ChoiceItem<int>(-1, "Unchanged (Ambient / Manual)"),
+            new ChoiceItem<int>(20, "20%"),
+            new ChoiceItem<int>(35, "35%"),
+            new ChoiceItem<int>(50, "50%"),
+            new ChoiceItem<int>(70, "70%"),
+            new ChoiceItem<int>(85, "85%"),
+            new ChoiceItem<int>(100, "100%")
+        };
+
         var autoChoices = new[]
         {
             new ChoiceItem<PowerModeId>(PowerModeId.None, "Off (Windows Default)"),
             new ChoiceItem<PowerModeId>(PowerModeId.Eco, "Eco Mode"),
+            new ChoiceItem<PowerModeId>(PowerModeId.Entertainment, "Entertainment"),
             new ChoiceItem<PowerModeId>(PowerModeId.Balanced60, "Balanced"),
             new ChoiceItem<PowerModeId>(PowerModeId.Performance, "Performance")
         };
@@ -261,16 +291,18 @@ public partial class MainWindow : Window
     private void RefreshLiveStatus()
     {
         var disp = DisplayService.GetCurrentMode();
+        var hdr = HdrService.GetPrimaryHdrStatus();
         var pwr = NativeSystem.GetPowerInfo();
 
-        string dispPart = disp.Width > 0
-            ? $"{disp.Width} × {disp.Height} · {disp.RefreshRateHz} Hz"
-            : "Display unavailable";
+        var parts = new List<string>(4);
+        parts.Add(disp.Width > 0 ? $"{disp.Width} × {disp.Height} · {disp.RefreshRateHz} Hz" : "Display unavailable");
+        if (hdr.Supported) parts.Add(hdr.Enabled ? "HDR On" : "HDR Off");
 
         string pwrPart = pwr.IsAcOnline ? "AC Power" : "Battery";
         if (pwr.BatteryPercent >= 0) pwrPart += $" {pwr.BatteryPercent}%";
+        parts.Add(pwrPart);
 
-        HeaderMetaText.Text = $"{dispPart}  ·  {pwrPart}";
+        HeaderMetaText.Text = string.Join("  ·  ", parts);
     }
 
     private void UpdateActiveModeVisuals()
@@ -278,10 +310,12 @@ public partial class MainWindow : Window
         var profile = _settings.GetActiveProfile();
         ActiveProfileBadge.Text = $"· {profile.Name}";
         SubEco.Text = profile.Eco.BuildSummary();
+        SubEntertainment.Text = profile.Entertainment.BuildSummary();
         SubBalanced.Text = profile.Balanced60.BuildSummary();
         SubPerf.Text = profile.Performance.BuildSummary();
 
         SetRowState(RowEco, IndEco, BadgeEco, _settings.ActiveMode == PowerModeId.Eco);
+        SetRowState(RowEntertainment, IndEntertainment, BadgeEntertainment, _settings.ActiveMode == PowerModeId.Entertainment);
         SetRowState(RowBalanced, IndBalanced, BadgeBalanced, _settings.ActiveMode == PowerModeId.Balanced60);
         SetRowState(RowPerf, IndPerf, BadgePerf, _settings.ActiveMode == PowerModeId.Performance);
         SetRowState(RowOff, IndOff, BadgeOff, _settings.ActiveMode == PowerModeId.None);
@@ -313,6 +347,7 @@ public partial class MainWindow : Window
             string label = mode switch
             {
                 PowerModeId.Eco => "Eco Mode",
+                PowerModeId.Entertainment => "Entertainment",
                 PowerModeId.Balanced60 => "Balanced",
                 PowerModeId.Performance => "Performance",
                 _ => "Mode"
@@ -341,6 +376,7 @@ public partial class MainWindow : Window
     }
 
     private void BtnEco_Click(object sender, RoutedEventArgs e) => ApplyMode(PowerModeId.Eco, "Manual");
+    private void BtnEntertainment_Click(object sender, RoutedEventArgs e) => ApplyMode(PowerModeId.Entertainment, "Manual");
     private void BtnBalanced60_Click(object sender, RoutedEventArgs e) => ApplyMode(PowerModeId.Balanced60, "Manual");
     private void BtnPerf_Click(object sender, RoutedEventArgs e) => ApplyMode(PowerModeId.Performance, "Manual");
     private void BtnDisableMode_Click(object sender, RoutedEventArgs e) => ApplyMode(PowerModeId.None, "Manual");
@@ -418,6 +454,7 @@ public partial class MainWindow : Window
     private void EditModeTab_Click(object sender, RoutedEventArgs e)
     {
         if (sender == BtnEditEco) SelectEditingMode(PowerModeId.Eco);
+        else if (sender == BtnEditEntertainment) SelectEditingMode(PowerModeId.Entertainment);
         else if (sender == BtnEditBalanced) SelectEditingMode(PowerModeId.Balanced60);
         else if (sender == BtnEditPerf) SelectEditingMode(PowerModeId.Performance);
     }
@@ -426,6 +463,7 @@ public partial class MainWindow : Window
     {
         _editingMode = mode;
         BtnEditEco.BorderBrush = mode == PowerModeId.Eco ? BrushActiveBar : BrushBorderIdle;
+        BtnEditEntertainment.BorderBrush = mode == PowerModeId.Entertainment ? BrushActiveBar : BrushBorderIdle;
         BtnEditBalanced.BorderBrush = mode == PowerModeId.Balanced60 ? BrushActiveBar : BrushBorderIdle;
         BtnEditPerf.BorderBrush = mode == PowerModeId.Performance ? BrushActiveBar : BrushBorderIdle;
 
@@ -438,10 +476,13 @@ public partial class MainWindow : Window
     {
         var cfg = _settings.GetActiveProfile().GetModeConfig(_editingMode);
         SelectChoice(CmbModeHz, cfg.TargetRefreshRateHz);
+        SelectChoice(CmbModeHdr, cfg.Hdr);
         SelectChoice(CmbModePlan, cfg.PowerPlan);
         SelectChoice(CmbModeBatterySaver, cfg.BatterySaver);
         SelectChoice(CmbModeCpuBoost, cfg.CpuBoost);
+        SelectChoice(CmbModeMaxCpu, cfg.MaxCpuStatePercent);
         SelectChoice(CmbModeTransparency, cfg.Transparency);
+        SelectChoice(CmbModeBrightness, cfg.BrightnessPercent);
     }
 
     private void ModeConfig_Changed(object sender, SelectionChangedEventArgs e)
@@ -450,10 +491,13 @@ public partial class MainWindow : Window
 
         var cfg = _settings.GetActiveProfile().GetModeConfig(_editingMode);
         if (CmbModeHz.SelectedItem is ChoiceItem<int> hz) cfg.TargetRefreshRateHz = hz.Value;
+        if (CmbModeHdr.SelectedItem is ChoiceItem<HdrOption> hdr) cfg.Hdr = hdr.Value;
         if (CmbModePlan.SelectedItem is ChoiceItem<PowerPlanOption> pl) cfg.PowerPlan = pl.Value;
         if (CmbModeBatterySaver.SelectedItem is ChoiceItem<BatterySaverOption> bs) cfg.BatterySaver = bs.Value;
         if (CmbModeCpuBoost.SelectedItem is ChoiceItem<CpuBoostOption> cb) cfg.CpuBoost = cb.Value;
+        if (CmbModeMaxCpu.SelectedItem is ChoiceItem<int> cpu) cfg.MaxCpuStatePercent = cpu.Value;
         if (CmbModeTransparency.SelectedItem is ChoiceItem<TransparencyOption> tr) cfg.Transparency = tr.Value;
+        if (CmbModeBrightness.SelectedItem is ChoiceItem<int> br) cfg.BrightnessPercent = br.Value;
 
         _settings.Save();
         UpdateActiveModeVisuals();
@@ -586,6 +630,7 @@ public partial class MainWindow : Window
                     ToastText.Text = "Invalid profile file.";
                     return;
                 }
+                imported.EnsureAllModes();
                 string name = imported.Name;
                 int i = 2;
                 while (_settings.Profiles.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))

@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="PowerOpt"
         Icon="pack://application:,,,/Assets/poweropt.ico"
-        Width="540"
-        Height="450"
-        MinWidth="490"
-        MinHeight="410"
+        Width="560"
+        Height="500"
+        MinWidth="500"
+        MinHeight="460"
         Background="#000000"
         Foreground="#F4F4F5"
         WindowStartupLocation="CenterScreen"
@@ -55,8 +55,8 @@
 
         <!-- MAIN VIEW: Compact Native Mode List -->
         <StackPanel x:Name="MainView" Grid.Row="1" VerticalAlignment="Top">
-            <Button x:Name="RowEco" Style="{StaticResource ModeRowButton}" Margin="0,0,0,8" Click="BtnEco_Click">
-                <Grid Height="58">
+            <Button x:Name="RowEco" Style="{StaticResource ModeRowButton}" Margin="0,0,0,7" Click="BtnEco_Click">
+                <Grid Height="54">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="3"/>
                         <ColumnDefinition Width="*"/>
@@ -65,14 +65,30 @@
                     <Border x:Name="IndEco" Grid.Column="0" Background="Transparent" CornerRadius="2,0,0,2"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,10,0">
                         <TextBlock Text="Eco Mode" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5"/>
-                        <TextBlock x:Name="SubEco" Text="60 Hz · Power Saver" FontSize="11.5" Foreground="#71717A" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="SubEco" Text="60 Hz · Power Saver" FontSize="11" Foreground="#71717A" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <TextBlock x:Name="BadgeEco" Grid.Column="2" Text="Active" FontSize="11" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
                 </Grid>
             </Button>
 
-            <Button x:Name="RowBalanced" Style="{StaticResource ModeRowButton}" Margin="0,0,0,8" Click="BtnBalanced60_Click">
-                <Grid Height="58">
+            <Button x:Name="RowEntertainment" Style="{StaticResource ModeRowButton}" Margin="0,0,0,7" Click="BtnEntertainment_Click">
+                <Grid Height="54">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="IndEntertainment" Grid.Column="0" Background="Transparent" CornerRadius="2,0,0,2"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,10,0">
+                        <TextBlock Text="Entertainment" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5"/>
+                        <TextBlock x:Name="SubEntertainment" Text="60 Hz · HDR on · Power Saver · CPU 70%" FontSize="11" Foreground="#71717A" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <TextBlock x:Name="BadgeEntertainment" Grid.Column="2" Text="Active" FontSize="11" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
+                </Grid>
+            </Button>
+
+            <Button x:Name="RowBalanced" Style="{StaticResource ModeRowButton}" Margin="0,0,0,7" Click="BtnBalanced60_Click">
+                <Grid Height="54">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="3"/>
                         <ColumnDefinition Width="*"/>
@@ -81,14 +97,14 @@
                     <Border x:Name="IndBalanced" Grid.Column="0" Background="Transparent" CornerRadius="2,0,0,2"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,10,0">
                         <TextBlock Text="Balanced" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5"/>
-                        <TextBlock x:Name="SubBalanced" Text="60 Hz · Balanced" FontSize="11.5" Foreground="#71717A" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="SubBalanced" Text="60 Hz · Balanced" FontSize="11" Foreground="#71717A" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <TextBlock x:Name="BadgeBalanced" Grid.Column="2" Text="Active" FontSize="11" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
                 </Grid>
             </Button>
 
-            <Button x:Name="RowPerf" Style="{StaticResource ModeRowButton}" Margin="0,0,0,8" Click="BtnPerf_Click">
-                <Grid Height="58">
+            <Button x:Name="RowPerf" Style="{StaticResource ModeRowButton}" Margin="0,0,0,7" Click="BtnPerf_Click">
+                <Grid Height="54">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="3"/>
                         <ColumnDefinition Width="*"/>
@@ -97,14 +113,14 @@
                     <Border x:Name="IndPerf" Grid.Column="0" Background="Transparent" CornerRadius="2,0,0,2"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,10,0">
                         <TextBlock Text="Performance" FontSize="13.5" FontWeight="SemiBold" Foreground="#F4F4F5"/>
-                        <TextBlock x:Name="SubPerf" Text="120 Hz · Best Performance" FontSize="11.5" Foreground="#71717A" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="SubPerf" Text="120 Hz · Best Performance" FontSize="11" Foreground="#71717A" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <TextBlock x:Name="BadgePerf" Grid.Column="2" Text="Active" FontSize="11" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
                 </Grid>
             </Button>
 
             <Button x:Name="RowOff" Style="{StaticResource ModeRowButton}" Click="BtnDisableMode_Click">
-                <Grid Height="52">
+                <Grid Height="48">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="3"/>
                         <ColumnDefinition Width="*"/>
@@ -113,7 +129,7 @@
                     <Border x:Name="IndOff" Grid.Column="0" Background="Transparent" CornerRadius="2,0,0,2"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,10,0">
                         <TextBlock Text="Off (Windows Default)" FontSize="13" FontWeight="SemiBold" Foreground="#D4D4D8"/>
-                        <TextBlock Text="Let Windows manage power and display settings" FontSize="11.5" Foreground="#71717A" Margin="0,1,0,0"/>
+                        <TextBlock Text="Let Windows manage power and display settings" FontSize="11" Foreground="#71717A" Margin="0,1,0,0"/>
                     </StackPanel>
                     <TextBlock x:Name="BadgeOff" Grid.Column="2" Text="Active" FontSize="11" FontWeight="SemiBold" Foreground="#A1A1AA" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
                 </Grid>
@@ -136,7 +152,7 @@
                 <Button Content="← Back" HorizontalAlignment="Right" Style="{StaticResource NativeButton}" Padding="10,4" Click="BtnSettingsToggle_Click"/>
             </Grid>
 
-            <!-- SUB-TAB 1: PROFILES & MODE CONFIGURATION -->
+            <!-- SUB-TAB 1: PROFILES & UNIVERSAL MODE CONFIGURATION -->
             <ScrollViewer x:Name="PanelProfiles" Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,0,2,0">
                     <Border Background="#0A0A0A" BorderBrush="#202020" BorderThickness="1" CornerRadius="5" Padding="11,9" Margin="0,0,0,8">
@@ -179,56 +195,84 @@
 
                     <Border Background="#0A0A0A" BorderBrush="#202020" BorderThickness="1" CornerRadius="5" Padding="11,9">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="Edit Mode:" FontSize="11.5" Foreground="#A1A1AA" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <WrapPanel Margin="0,0,0,10">
+                                <TextBlock Text="Edit Mode:" FontSize="11.5" Foreground="#A1A1AA" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnEditEco" Content="Eco" Style="{StaticResource NativeButton}" Margin="0,0,5,0" Click="EditModeTab_Click"/>
+                                <Button x:Name="BtnEditEntertainment" Content="Entertainment" Style="{StaticResource NativeButton}" Margin="0,0,5,0" Click="EditModeTab_Click"/>
                                 <Button x:Name="BtnEditBalanced" Content="Balanced" Style="{StaticResource NativeButton}" Margin="0,0,5,0" Click="EditModeTab_Click"/>
                                 <Button x:Name="BtnEditPerf" Content="Performance" Style="{StaticResource NativeButton}" Click="EditModeTab_Click"/>
-                            </StackPanel>
+                            </WrapPanel>
 
-                            <Grid Margin="0,0,0,7">
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="175"/>
+                                    <ColumnDefinition Width="170"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Refresh Rate" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="CmbModeHz" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
                             </Grid>
 
-                            <Grid Margin="0,0,0,7">
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="175"/>
+                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="HDR (High Dynamic Range)" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbModeHdr" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Windows Power Plan" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="CmbModePlan" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
                             </Grid>
 
-                            <Grid Margin="0,0,0,7">
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="175"/>
+                                    <ColumnDefinition Width="170"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Windows Battery Saver" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="CmbModeBatterySaver" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
                             </Grid>
 
-                            <Grid Margin="0,0,0,7">
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="175"/>
+                                    <ColumnDefinition Width="170"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="CPU Turbo Boost" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="CmbModeCpuBoost" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
                             </Grid>
 
-                            <Grid>
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="175"/>
+                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Max CPU State" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbModeMaxCpu" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Windows Transparency" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="CmbModeTransparency" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Display Brightness" FontSize="11.5" Foreground="#D4D4D8" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbModeBrightness" Grid.Column="1" Style="{StaticResource OledComboBox}" SelectionChanged="ModeConfig_Changed"/>
                             </Grid>
                         </StackPanel>
                     </Border>

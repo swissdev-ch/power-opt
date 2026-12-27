@@ -24,6 +24,19 @@ public static class PowerProfileService
         var logs = new List<string>();
         bool anyError = false;
 
+        // 1. HDR (High Dynamic Range)
+        if (config.Hdr == HdrOption.Enable)
+        {
+            var hdrRes = HdrService.SetPrimaryHdr(true);
+            logs.Add(hdrRes.Message);
+        }
+        else if (config.Hdr == HdrOption.Disable)
+        {
+            var hdrRes = HdrService.SetPrimaryHdr(false);
+            logs.Add(hdrRes.Message);
+        }
+
+        // 2. Power Plan / Overlay
         if (config.PowerPlan != PowerPlanOption.Unchanged)
         {
             var schemes = GetAvailableSchemeGuids();
@@ -77,11 +90,17 @@ public static class PowerProfileService
             }
         }
 
+        // 3. CPU Turbo Boost
         if (config.CpuBoost == CpuBoostOption.Disable)
             logs.Add(SetCpuBoostMode(disable: true));
         else if (config.CpuBoost == CpuBoostOption.Enable)
             logs.Add(SetCpuBoostMode(disable: false));
 
+        // 4. Max CPU Processor State (%)
+        if (config.MaxCpuStatePercent is >= 30 and <= 100)
+            logs.Add(SetMaxCpuState(config.MaxCpuStatePercent));
+
+        // 5. Windows Transparency
         if (config.Transparency == TransparencyOption.Disable)
             logs.Add(SetTransparencyForEco(settings));
         else if (config.Transparency == TransparencyOption.Restore)
@@ -90,6 +109,11 @@ public static class PowerProfileService
             if (restoreLog != null) logs.Add(restoreLog);
         }
 
+        // 6. Optional Display Brightness (only touched if user explicitly chose a %)
+        if (config.BrightnessPercent is >= 0 and <= 100)
+            logs.Add(SetDisplayBrightness(config.BrightnessPercent));
+
+        // 7. Windows Battery Saver
         switch (config.BatterySaver)
         {
             case BatterySaverOption.EnableAlways:
@@ -119,6 +143,7 @@ public static class PowerProfileService
         }
 
         logs.Add(SetCpuBoostMode(disable: false));
+        logs.Add(SetMaxCpuState(100));
         var transLog = RestoreTransparency(settings);
         if (transLog != null) logs.Add(transLog);
 
@@ -136,6 +161,42 @@ public static class PowerProfileService
         if (okDc || okAc)
             return disable ? "CPU Turbo Boost: Disabled." : "CPU Turbo Boost: Enabled (default).";
         return $"CPU Turbo Boost note: {outDc}";
+    }
+
+    private static string SetMaxCpuState(int percent)
+    {
+        var (okDc, outDc) = RunPowerCfg($"/setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX {percent}");
+        var (okAc, _) = RunPowerCfg($"/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX {percent}");
+        RunPowerCfg("/setactive SCHEME_CURRENT");
+
+        if (okDc || okAc)
+            return $"Max CPU State: {percent}%.";
+        return $"Max CPU State note: {outDc}";
+    }
+
+    private static string SetDisplayBrightness(int percent)
+    {
+        try
+        {
+            using var proc = new Process();
+            proc.StartInfo = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -Command \"(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | Select-Object -First 1) | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{{Timeout=1;Brightness={percent}}} | Out-Null\"",
+                UseShellExecute = false,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            proc.Start();
+            proc.WaitForExit(3000);
+            return proc.ExitCode == 0
+                ? $"Display Brightness: {percent}%."
+                : "Display Brightness: Not supported on this display (external/desktop monitor).";
+        }
+        catch (Exception ex)
+        {
+            return $"Display Brightness error: {ex.Message}";
+        }
     }
 
     private static string SetTransparencyForEco(AppSettings settings)

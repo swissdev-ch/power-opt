@@ -27,11 +27,12 @@ public sealed class NativeTrayIcon : IDisposable
     private const uint TPM_RIGHTBUTTON = 0x0002;
 
     private const int CMD_ECO = 1;
-    private const int CMD_BALANCED = 2;
-    private const int CMD_PERF = 3;
-    private const int CMD_OFF = 4;
-    private const int CMD_OPEN = 5;
-    private const int CMD_EXIT = 6;
+    private const int CMD_ENTERTAINMENT = 2;
+    private const int CMD_BALANCED = 3;
+    private const int CMD_PERF = 4;
+    private const int CMD_OFF = 5;
+    private const int CMD_OPEN = 6;
+    private const int CMD_EXIT = 7;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct NOTIFYICONDATAW
@@ -125,6 +126,7 @@ public sealed class NativeTrayIcon : IDisposable
             szTip = _activeMode switch
             {
                 PowerModeId.Eco => "PowerOpt · Eco",
+                PowerModeId.Entertainment => "PowerOpt · Entertainment",
                 PowerModeId.Balanced60 => "PowerOpt · Balanced",
                 PowerModeId.Performance => "PowerOpt · Performance",
                 _ => "PowerOpt · Windows Default"
@@ -155,8 +157,9 @@ public sealed class NativeTrayIcon : IDisposable
         try
         {
             AppendMenuW(hMenu, MF_STRING | (_activeMode == PowerModeId.Eco ? MF_CHECKED : 0), (UIntPtr)CMD_ECO, "Eco Mode");
-            AppendMenuW(hMenu, MF_STRING | (_activeMode == PowerModeId.Balanced60 ? MF_CHECKED : 0), (UIntPtr)CMD_BALANCED, "Balanced Mode");
-            AppendMenuW(hMenu, MF_STRING | (_activeMode == PowerModeId.Performance ? MF_CHECKED : 0), (UIntPtr)CMD_PERF, "Performance Mode");
+            AppendMenuW(hMenu, MF_STRING | (_activeMode == PowerModeId.Entertainment ? MF_CHECKED : 0), (UIntPtr)CMD_ENTERTAINMENT, "Entertainment (HDR)");
+            AppendMenuW(hMenu, MF_STRING | (_activeMode == PowerModeId.Balanced60 ? MF_CHECKED : 0), (UIntPtr)CMD_BALANCED, "Balanced");
+            AppendMenuW(hMenu, MF_STRING | (_activeMode == PowerModeId.Performance ? MF_CHECKED : 0), (UIntPtr)CMD_PERF, "Performance");
             AppendMenuW(hMenu, MF_STRING | (_activeMode == PowerModeId.None ? MF_CHECKED : 0), (UIntPtr)CMD_OFF, "Off (Windows Default)");
             AppendMenuW(hMenu, MF_SEPARATOR, UIntPtr.Zero, null);
             AppendMenuW(hMenu, MF_STRING, (UIntPtr)CMD_OPEN, "Open");
@@ -169,6 +172,7 @@ public sealed class NativeTrayIcon : IDisposable
             switch (cmd)
             {
                 case CMD_ECO: ModeSelected?.Invoke(PowerModeId.Eco); break;
+                case CMD_ENTERTAINMENT: ModeSelected?.Invoke(PowerModeId.Entertainment); break;
                 case CMD_BALANCED: ModeSelected?.Invoke(PowerModeId.Balanced60); break;
                 case CMD_PERF: ModeSelected?.Invoke(PowerModeId.Performance); break;
                 case CMD_OFF: ModeSelected?.Invoke(PowerModeId.None); break;

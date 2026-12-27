@@ -108,6 +108,8 @@ public sealed class AppSettings
             };
             ActiveProfileName = Profiles[0].Name;
         }
+        foreach (var p in Profiles)
+            p.EnsureAllModes();
     }
 
     public void Save()
