@@ -2,7 +2,7 @@
 ; Installs to C:\Program Files\PowerOpt with Start Menu entry, optional Autostart & clean Uninstaller.
 
 #define MyAppName "PowerOpt"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.0.1"
 #define MyAppPublisher "PowerOpt Contributors"
 #define MyAppURL "https://github.com/jbrunner-ch/PowerOpt"
 #define MyAppExeName "PowerOpt.exe"

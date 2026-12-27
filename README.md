@@ -6,8 +6,8 @@ Ultra-lightweight, **native Rust + Win32** Windows 11 power & display utility fo
 
 Get the latest pre-built release from **[GitHub Releases](https://github.com/jbrunner-ch/PowerOpt/releases/latest)** (built transparently via GitHub Actions with `SHA256SUMS.txt`):
 
-- **Windows Installer (Recommended):** `PowerOpt-Setup-v2.0.0-win-x64.exe` — installs to `C:\Program Files\PowerOpt`, creates a Start Menu shortcut, optional silent tray autostart, and a clean Windows uninstaller.
-- **Portable ZIP:** `PowerOpt-v2.0.0-portable-win-x64.zip` — extract and run `PowerOpt.exe` (zero dependencies).
+- **Windows Installer (Recommended):** `PowerOpt-Setup-v2.0.1-win-x64.exe` — installs to `C:\Program Files\PowerOpt`, creates a Start Menu shortcut, optional silent tray autostart, and a clean Windows uninstaller.
+- **Portable ZIP:** `PowerOpt-v2.0.1-portable-win-x64.zip` — extract and run `PowerOpt.exe` (zero dependencies).
 
 > **Note on Windows SmartScreen:** Because PowerOpt is an unsigned open-source binary, Windows Defender SmartScreen may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**, verify the file against `SHA256SUMS.txt`, or inspect the source & [GitHub Actions workflow](.github/workflows/release.yml) and build from source below.
 

@@ -16,9 +16,9 @@ use windows_sys::Win32::Graphics::Gdi::{
     BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreateFontW, CreatePen,
     CreateSolidBrush, DeleteDC, DeleteObject, DrawTextW, EndPaint, FillRect, GetStockObject,
     InvalidateRect, RoundRect, SelectObject, SetBkMode, SetTextColor, CLEARTYPE_QUALITY,
-    DEFAULT_CHARSET, DEFAULT_PITCH, DT_END_ELLIPSIS, DT_LEFT, DT_RIGHT, DT_SINGLELINE,
-    DT_VCENTER, FF_DONTCARE, FW_NORMAL, FW_SEMIBOLD, HFONT, NULL_PEN, OUT_DEFAULT_PRECIS,
-    PAINTSTRUCT, PS_SOLID, SRCCOPY, TRANSPARENT,
+    DEFAULT_CHARSET, DEFAULT_PITCH, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT,
+    DT_SINGLELINE, DT_VCENTER, FF_DONTCARE, FW_NORMAL, FW_SEMIBOLD, HFONT, NULL_PEN,
+    OUT_DEFAULT_PRECIS, PAINTSTRUCT, PS_SOLID, SRCCOPY, TRANSPARENT,
 };
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Controls::Dialogs::{
@@ -26,17 +26,17 @@ use windows_sys::Win32::UI::Controls::Dialogs::{
     OPENFILENAMEW,
 };
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
-    DispatchMessageW, GetClientRect, GetMessageW, GetSystemMetrics, GetWindowLongPtrW,
-    LoadCursorW, LoadIconW, PostQuitMessage, RegisterClassExW, SetForegroundWindow,
-    SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenuEx, TranslateMessage,
-    CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA, IDC_ARROW, IDC_HAND, MF_CHECKED,
-    MF_STRING, MSG, PBT_APMPOWERSTATUSCHANGE, SC_MINIMIZE, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE,
-    SWP_NOZORDER, SW_HIDE, SW_RESTORE, SW_SHOW, TPM_LEFTALIGN, TPM_RETURNCMD, WM_CLOSE, WM_CREATE,
-    WM_DESTROY, WM_DPICHANGED, WM_ERASEBKGND, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_MOUSEWHEEL,
-    WM_NCDESTROY, WM_PAINT, WM_POWERBROADCAST, WM_SETCURSOR, WM_SYSCOMMAND, WNDCLASSEXW,
-    WS_CAPTION, WS_CLIPCHILDREN, WS_MINIMIZEBOX, WS_SYSMENU,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
+    GetSystemMetrics, GetWindowLongPtrW, IsZoomed, LoadCursorW, LoadIconW, PostQuitMessage,
+    RegisterClassExW, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow,
+    TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA, IDC_ARROW, IDC_HAND,
+    MINMAXINFO, MSG, PBT_APMPOWERSTATUSCHANGE, SC_MINIMIZE, SM_CXSCREEN, SM_CYSCREEN,
+    SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE, SW_RESTORE, SW_SHOW, WM_CLOSE, WM_CREATE,
+    WM_DESTROY, WM_DPICHANGED, WM_ERASEBKGND, WM_GETMINMAXINFO, WM_KEYDOWN, WM_LBUTTONDOWN,
+    WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY, WM_PAINT, WM_POWERBROADCAST, WM_SETCURSOR,
+    WM_SIZE, WM_SYSCOMMAND, WNDCLASSEXW, WS_CLIPCHILDREN, WS_OVERLAPPEDWINDOW,
 };
 
 const DWMWA_CAPTION_COLOR: u32 = 35;
@@ -48,10 +48,12 @@ const fn rgb(r: u8, g: u8, b: u8) -> u32 {
 
 const COL_BG: u32 = rgb(0x00, 0x00, 0x00);
 const COL_ROW: u32 = rgb(0x0A, 0x0A, 0x0A);
-const COL_ROW_HOVER: u32 = rgb(0x12, 0x12, 0x12);
-const COL_ROW_ACTIVE: u32 = rgb(0x16, 0x16, 0x18);
+const COL_ROW_HOVER: u32 = rgb(0x13, 0x13, 0x16);
+const COL_ROW_ACTIVE: u32 = rgb(0x16, 0x16, 0x19);
+const COL_DROPDOWN_BG: u32 = rgb(0x0D, 0x0D, 0x10);
+const COL_DROPDOWN_HOVER: u32 = rgb(0x1C, 0x1C, 0x22);
 const COL_BORDER: u32 = rgb(0x22, 0x22, 0x26);
-const COL_BORDER_ACT: u32 = rgb(0x45, 0x45, 0x4C);
+const COL_BORDER_ACT: u32 = rgb(0x4A, 0x4A, 0x54);
 const COL_TEXT: u32 = rgb(0xF4, 0xF4, 0xF5);
 const COL_MUTED: u32 = rgb(0x88, 0x88, 0x90);
 const COL_ACCENT: u32 = rgb(0xF4, 0xF4, 0xF5);
@@ -102,11 +104,19 @@ enum HitId {
     ScanBlock,
     ScanRollback,
     ScanRow(usize),
+    DropdownItem(usize),
 }
 
 struct HitRect {
     rect: RECT,
     id: HitId,
+}
+
+struct DropdownState {
+    owner: HitId,
+    anchor: RECT,
+    items: Vec<(String, bool)>,
+    popup_rect: RECT,
 }
 
 struct AppState {
@@ -130,6 +140,7 @@ struct AppState {
     tray: Option<NativeTrayIcon>,
     hits: Vec<HitRect>,
     hover: Option<HitId>,
+    dropdown: Option<DropdownState>,
     font_title: HFONT,
     font_bold: HFONT,
     font_regular: HFONT,
@@ -164,6 +175,7 @@ impl AppState {
             tray: None,
             hits: Vec::new(),
             hover: None,
+            dropdown: None,
             font_title: null_mut(),
             font_bold: null_mut(),
             font_regular: null_mut(),
@@ -257,6 +269,7 @@ impl AppState {
     }
 
     fn minimize_to_tray(&mut self) {
+        self.dropdown = None;
         self.ensure_tray();
         unsafe {
             ShowWindow(self.hwnd, SW_HIDE);
@@ -349,43 +362,173 @@ impl AppState {
         }
     }
 
-    fn show_popup_choices(&self, anchor: RECT, items: &[(&str, bool)]) -> Option<usize> {
+    fn open_dark_dropdown(&mut self, owner: HitId, anchor: RECT, items: Vec<(String, bool)>) {
+        // Toggle closed if clicking the same selector again
+        if let Some(dd) = &self.dropdown {
+            if dd.owner == owner {
+                self.dropdown = None;
+                return;
+            }
+        }
+        let mut client: RECT = unsafe { std::mem::zeroed() };
         unsafe {
-            let hmenu = CreatePopupMenu();
-            if hmenu.is_null() {
-                return None;
+            GetClientRect(self.hwnd, &mut client);
+        }
+        let item_h = self.s(28);
+        let pad_y = self.s(4);
+        let total_h = (items.len() as i32) * item_h + pad_y * 2;
+        let pop_w = (anchor.right - anchor.left).clamp(self.s(220), self.s(300));
+        let left = (anchor.right - pop_w).max(self.s(12));
+        let right = left + pop_w;
+
+        // Open downward by default, flip upward if it would clip the bottom
+        let mut top = anchor.bottom + self.s(2);
+        let mut bottom = top + total_h;
+        if bottom > client.bottom - self.s(8) {
+            bottom = (anchor.top - self.s(2)).max(total_h + self.s(8));
+            top = (bottom - total_h).max(self.s(8));
+        }
+
+        self.dropdown = Some(DropdownState {
+            owner,
+            anchor,
+            items,
+            popup_rect: RECT { left, top, right, bottom },
+        });
+    }
+
+    fn apply_dropdown_selection(&mut self, owner: HitId, idx: usize) {
+        match owner {
+            HitId::PickProfile => {
+                if let Some(p) = self.settings.profiles.get(idx) {
+                    let chosen = p.name.clone();
+                    self.settings.active_profile_name = chosen.clone();
+                    self.settings.save();
+                    self.sync_tray_visibility();
+                    self.evaluate_auto_rules("Profile", true);
+                    self.toast = format!("Loaded profile \"{chosen}\".");
+                }
             }
-            for (idx, (label, checked)) in items.iter().enumerate() {
-                let w = to_wide(label);
-                let flags = MF_STRING | if *checked { MF_CHECKED } else { 0 };
-                AppendMenuW(hmenu, flags, idx + 1, w.as_ptr());
+            HitId::OptHz => {
+                let mut vals = vec![0i32];
+                if self.display_info.supported_rates.is_empty() {
+                    vals.extend([60, 120]);
+                } else {
+                    vals.extend(self.display_info.supported_rates.iter().copied());
+                }
+                if let Some(&hz) = vals.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).target_refresh_rate_hz = hz;
+                    self.settings.save();
+                    self.toast = "Refresh rate saved.".into();
+                }
             }
-            let mut pt = POINT {
-                x: anchor.left,
-                y: anchor.bottom,
-            };
-            windows_sys::Win32::Graphics::Gdi::ClientToScreen(self.hwnd, &mut pt);
-            SetForegroundWindow(self.hwnd);
-            let cmd = TrackPopupMenuEx(
-                hmenu,
-                TPM_RETURNCMD | TPM_LEFTALIGN,
-                pt.x,
-                pt.y,
-                self.hwnd,
-                null_mut(),
-            ) as usize;
-            DestroyMenu(hmenu);
-            if cmd > 0 {
-                Some(cmd - 1)
-            } else {
-                None
+            HitId::OptHdr => {
+                let opts = [HdrOption::Unchanged, HdrOption::Enable, HdrOption::Disable];
+                if let Some(&v) = opts.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).hdr = v;
+                    self.settings.save();
+                    self.toast = "HDR setting saved.".into();
+                }
             }
+            HitId::OptPlan => {
+                let opts = [
+                    PowerPlanOption::Unchanged,
+                    PowerPlanOption::PowerSaver,
+                    PowerPlanOption::Balanced,
+                    PowerPlanOption::BestPerformance,
+                ];
+                if let Some(&v) = opts.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).power_plan = v;
+                    self.settings.save();
+                    self.toast = "Power plan saved.".into();
+                }
+            }
+            HitId::OptBatterySaver => {
+                let opts = [
+                    BatterySaverOption::Unchanged,
+                    BatterySaverOption::EnableAlways,
+                    BatterySaverOption::Default20,
+                    BatterySaverOption::DisableAlways,
+                ];
+                if let Some(&v) = opts.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).battery_saver = v;
+                    self.settings.save();
+                    self.toast = "Battery Saver saved.".into();
+                }
+            }
+            HitId::OptCpuBoost => {
+                let opts = [CpuBoostOption::Unchanged, CpuBoostOption::Disable, CpuBoostOption::Enable];
+                if let Some(&v) = opts.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).cpu_boost = v;
+                    self.settings.save();
+                    self.toast = "CPU Turbo Boost saved.".into();
+                }
+            }
+            HitId::OptMaxCpu => {
+                let vals = [0, 50, 60, 70, 80, 90, 100];
+                if let Some(&v) = vals.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).max_cpu_state_percent = v;
+                    self.settings.save();
+                    self.toast = "Max CPU state saved.".into();
+                }
+            }
+            HitId::OptTransparency => {
+                let opts = [
+                    TransparencyOption::Unchanged,
+                    TransparencyOption::Disable,
+                    TransparencyOption::Restore,
+                ];
+                if let Some(&v) = opts.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).transparency = v;
+                    self.settings.save();
+                    self.toast = "Transparency saved.".into();
+                }
+            }
+            HitId::OptBrightness => {
+                let vals = [-1, 20, 35, 50, 70, 85, 100];
+                if let Some(&v) = vals.get(idx) {
+                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).brightness_percent = v;
+                    self.settings.save();
+                    self.toast = "Brightness saved.".into();
+                }
+            }
+            HitId::OptAutoUnplug | HitId::OptAutoPlug => {
+                let opts = [
+                    PowerModeId::None,
+                    PowerModeId::Eco,
+                    PowerModeId::Entertainment,
+                    PowerModeId::Balanced60,
+                    PowerModeId::Performance,
+                ];
+                if let Some(&v) = opts.get(idx) {
+                    if owner == HitId::OptAutoPlug {
+                        self.settings.active_profile_mut().auto_on_plug = v;
+                    } else {
+                        self.settings.active_profile_mut().auto_on_unplug = v;
+                    }
+                    self.settings.save();
+                    self.evaluate_auto_rules("Rule", true);
+                    self.toast = "Auto-rule saved.".into();
+                }
+            }
+            _ => {}
         }
     }
 
     fn handle_click(&mut self, hit: HitId, anchor: RECT) {
+        if let HitId::DropdownItem(idx) = hit {
+            if let Some(dd) = self.dropdown.take() {
+                self.apply_dropdown_selection(dd.owner, idx);
+            }
+            unsafe {
+                InvalidateRect(self.hwnd, null(), 0);
+            }
+            return;
+        }
+
         match hit {
             HitId::ToggleSettings => {
+                self.dropdown = None;
                 self.settings_open = !self.settings_open;
             }
             HitId::ModeEco => self.apply_mode(PowerModeId::Eco, "Manual"),
@@ -394,15 +537,25 @@ impl AppState {
             HitId::ModePerformance => self.apply_mode(PowerModeId::Performance, "Manual"),
             HitId::ModeOff => self.apply_mode(PowerModeId::None, "Manual"),
             HitId::ToggleLog => {
+                self.dropdown = None;
                 self.log_open = !self.log_open;
                 self.resize_for_log();
             }
-            HitId::TabProfiles => self.settings_tab = SettingsTab::Profiles,
-            HitId::TabBehavior => self.settings_tab = SettingsTab::Behavior,
-            HitId::TabScan => self.settings_tab = SettingsTab::Scan,
+            HitId::TabProfiles => {
+                self.dropdown = None;
+                self.settings_tab = SettingsTab::Profiles;
+            }
+            HitId::TabBehavior => {
+                self.dropdown = None;
+                self.settings_tab = SettingsTab::Behavior;
+            }
+            HitId::TabScan => {
+                self.dropdown = None;
+                self.settings_tab = SettingsTab::Scan;
+            }
 
             HitId::PickProfile => {
-                let names: Vec<(String, bool)> = self
+                let items: Vec<(String, bool)> = self
                     .settings
                     .profiles
                     .iter()
@@ -413,27 +566,15 @@ impl AppState {
                         )
                     })
                     .collect();
-                let refs: Vec<(&str, bool)> = names.iter().map(|(s, c)| (s.as_str(), *c)).collect();
-                if let Some(idx) = self.show_popup_choices(anchor, &refs) {
-                    let chosen = self.settings.profiles[idx].name.clone();
-                    self.settings.active_profile_name = chosen.clone();
-                    self.settings.save();
-                    self.sync_tray_visibility();
-                    self.evaluate_auto_rules("Profile", true);
-                    self.toast = format!("Loaded profile \"{chosen}\".");
-                }
+                self.open_dark_dropdown(HitId::PickProfile, anchor, items);
             }
             HitId::DupProfile => {
+                self.dropdown = None;
                 let mut copy = self.settings.active_profile().clone();
                 let base = format!("{} (Copy)", copy.name);
                 let mut name = base.clone();
                 let mut i = 2;
-                while self
-                    .settings
-                    .profiles
-                    .iter()
-                    .any(|p| p.name.eq_ignore_ascii_case(&name))
-                {
+                while self.settings.profiles.iter().any(|p| p.name.eq_ignore_ascii_case(&name)) {
                     name = format!("{base} {i}");
                     i += 1;
                 }
@@ -444,17 +585,17 @@ impl AppState {
                 self.toast = format!("Created profile \"{name}\".");
             }
             HitId::DelProfile => {
+                self.dropdown = None;
                 if self.settings.profiles.len() > 1 {
                     let cur = self.settings.active_profile_name.clone();
-                    self.settings
-                        .profiles
-                        .retain(|p| !p.name.eq_ignore_ascii_case(&cur));
+                    self.settings.profiles.retain(|p| !p.name.eq_ignore_ascii_case(&cur));
                     self.settings.active_profile_name = self.settings.profiles[0].name.clone();
                     self.settings.save();
                     self.toast = format!("Deleted profile \"{cur}\".");
                 }
             }
             HitId::ExportProfile => {
+                self.dropdown = None;
                 if let Some(path) = save_json_dialog(self.hwnd, &self.settings.active_profile().name) {
                     match AppSettings::export_profile(self.settings.active_profile(), &path) {
                         Ok(()) => self.toast = "Profile exported.".into(),
@@ -463,6 +604,7 @@ impl AppState {
                 }
             }
             HitId::ImportProfile => {
+                self.dropdown = None;
                 if let Some(path) = open_json_dialog(self.hwnd) {
                     match AppSettings::import_profile(&path) {
                         Ok(mut prof) => {
@@ -473,12 +615,7 @@ impl AppState {
                             };
                             let mut name = base.clone();
                             let mut i = 2;
-                            while self
-                                .settings
-                                .profiles
-                                .iter()
-                                .any(|p| p.name.eq_ignore_ascii_case(&name))
-                            {
+                            while self.settings.profiles.iter().any(|p| p.name.eq_ignore_ascii_case(&name)) {
                                 name = format!("{base} ({i})");
                                 i += 1;
                             }
@@ -493,82 +630,81 @@ impl AppState {
                 }
             }
 
-            HitId::EditEco => self.editing_mode = PowerModeId::Eco,
-            HitId::EditEntertainment => self.editing_mode = PowerModeId::Entertainment,
-            HitId::EditBalanced => self.editing_mode = PowerModeId::Balanced60,
-            HitId::EditPerformance => self.editing_mode = PowerModeId::Performance,
+            HitId::EditEco => {
+                self.dropdown = None;
+                self.editing_mode = PowerModeId::Eco;
+            }
+            HitId::EditEntertainment => {
+                self.dropdown = None;
+                self.editing_mode = PowerModeId::Entertainment;
+            }
+            HitId::EditBalanced => {
+                self.dropdown = None;
+                self.editing_mode = PowerModeId::Balanced60;
+            }
+            HitId::EditPerformance => {
+                self.dropdown = None;
+                self.editing_mode = PowerModeId::Performance;
+            }
 
             HitId::OptHz => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).target_refresh_rate_hz;
-                let mut opts: Vec<(i32, String)> = vec![(0, "Unchanged".into())];
+                let mut items = vec![("Unchanged".into(), cur == 0)];
                 let rates = if self.display_info.supported_rates.is_empty() {
                     vec![60, 120]
                 } else {
                     self.display_info.supported_rates.clone()
                 };
                 for r in rates {
-                    opts.push((r, format!("{r} Hz")));
+                    items.push((format!("{r} Hz"), r == cur));
                 }
-                let menu: Vec<(&str, bool)> = opts.iter().map(|(v, l)| (l.as_str(), *v == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).target_refresh_rate_hz = opts[i].0;
-                    self.settings.save();
-                    self.toast = "Refresh rate saved.".into();
-                }
+                self.open_dark_dropdown(HitId::OptHz, anchor, items);
             }
             HitId::OptHdr => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).hdr;
-                let opts = [HdrOption::Unchanged, HdrOption::Enable, HdrOption::Disable];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|o| (o.label(), *o == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).hdr = opts[i];
-                    self.settings.save();
-                    self.toast = "HDR setting saved.".into();
-                }
+                let items = [HdrOption::Unchanged, HdrOption::Enable, HdrOption::Disable]
+                    .iter()
+                    .map(|o| (o.label().into(), *o == cur))
+                    .collect();
+                self.open_dark_dropdown(HitId::OptHdr, anchor, items);
             }
             HitId::OptPlan => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).power_plan;
-                let opts = [
+                let items = [
                     PowerPlanOption::Unchanged,
                     PowerPlanOption::PowerSaver,
                     PowerPlanOption::Balanced,
                     PowerPlanOption::BestPerformance,
-                ];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|o| (o.label(), *o == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).power_plan = opts[i];
-                    self.settings.save();
-                    self.toast = "Power plan saved.".into();
-                }
+                ]
+                .iter()
+                .map(|o| (o.label().into(), *o == cur))
+                .collect();
+                self.open_dark_dropdown(HitId::OptPlan, anchor, items);
             }
             HitId::OptBatterySaver => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).battery_saver;
-                let opts = [
+                let items = [
                     BatterySaverOption::Unchanged,
                     BatterySaverOption::EnableAlways,
                     BatterySaverOption::Default20,
                     BatterySaverOption::DisableAlways,
-                ];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|o| (o.label(), *o == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).battery_saver = opts[i];
-                    self.settings.save();
-                    self.toast = "Battery Saver saved.".into();
-                }
+                ]
+                .iter()
+                .map(|o| (o.label().into(), *o == cur))
+                .collect();
+                self.open_dark_dropdown(HitId::OptBatterySaver, anchor, items);
             }
             HitId::OptCpuBoost => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).cpu_boost;
-                let opts = [CpuBoostOption::Unchanged, CpuBoostOption::Disable, CpuBoostOption::Enable];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|o| (o.label(), *o == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).cpu_boost = opts[i];
-                    self.settings.save();
-                    self.toast = "CPU Turbo Boost saved.".into();
-                }
+                let items = [CpuBoostOption::Unchanged, CpuBoostOption::Disable, CpuBoostOption::Enable]
+                    .iter()
+                    .map(|o| (o.label().into(), *o == cur))
+                    .collect();
+                self.open_dark_dropdown(HitId::OptCpuBoost, anchor, items);
             }
             HitId::OptMaxCpu => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).max_cpu_state_percent;
-                let opts = [
+                let items = [
                     (0, "Unchanged"),
                     (50, "50% (ultra-quiet)"),
                     (60, "60%"),
@@ -576,31 +712,27 @@ impl AppState {
                     (80, "80%"),
                     (90, "90%"),
                     (100, "100% (Full CPU)"),
-                ];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|(v, l)| (*l, *v == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).max_cpu_state_percent = opts[i].0;
-                    self.settings.save();
-                    self.toast = "Max CPU state saved.".into();
-                }
+                ]
+                .iter()
+                .map(|(v, l)| ((*l).into(), *v == cur))
+                .collect();
+                self.open_dark_dropdown(HitId::OptMaxCpu, anchor, items);
             }
             HitId::OptTransparency => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).transparency;
-                let opts = [
+                let items = [
                     TransparencyOption::Unchanged,
                     TransparencyOption::Disable,
                     TransparencyOption::Restore,
-                ];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|o| (o.label(), *o == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).transparency = opts[i];
-                    self.settings.save();
-                    self.toast = "Transparency saved.".into();
-                }
+                ]
+                .iter()
+                .map(|o| (o.label().into(), *o == cur))
+                .collect();
+                self.open_dark_dropdown(HitId::OptTransparency, anchor, items);
             }
             HitId::OptBrightness => {
                 let cur = self.settings.active_profile().mode_config(self.editing_mode).brightness_percent;
-                let opts = [
+                let items = [
                     (-1, "Unchanged (Ambient / Manual)"),
                     (20, "20%"),
                     (35, "35%"),
@@ -608,42 +740,33 @@ impl AppState {
                     (70, "70%"),
                     (85, "85%"),
                     (100, "100%"),
-                ];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|(v, l)| (*l, *v == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    self.settings.active_profile_mut().mode_config_mut(self.editing_mode).brightness_percent = opts[i].0;
-                    self.settings.save();
-                    self.toast = "Brightness saved.".into();
-                }
+                ]
+                .iter()
+                .map(|(v, l)| ((*l).into(), *v == cur))
+                .collect();
+                self.open_dark_dropdown(HitId::OptBrightness, anchor, items);
             }
 
             HitId::OptAutoUnplug | HitId::OptAutoPlug => {
-                let is_plug = hit == HitId::OptAutoPlug;
-                let cur = if is_plug {
+                let cur = if hit == HitId::OptAutoPlug {
                     self.settings.active_profile().auto_on_plug
                 } else {
                     self.settings.active_profile().auto_on_unplug
                 };
-                let opts = [
+                let items = [
                     PowerModeId::None,
                     PowerModeId::Eco,
                     PowerModeId::Entertainment,
                     PowerModeId::Balanced60,
                     PowerModeId::Performance,
-                ];
-                let menu: Vec<(&str, bool)> = opts.iter().map(|o| (o.label(), *o == cur)).collect();
-                if let Some(i) = self.show_popup_choices(anchor, &menu) {
-                    if is_plug {
-                        self.settings.active_profile_mut().auto_on_plug = opts[i];
-                    } else {
-                        self.settings.active_profile_mut().auto_on_unplug = opts[i];
-                    }
-                    self.settings.save();
-                    self.evaluate_auto_rules("Rule", true);
-                    self.toast = "Auto-rule saved.".into();
-                }
+                ]
+                .iter()
+                .map(|o| (o.label().into(), *o == cur))
+                .collect();
+                self.open_dark_dropdown(hit, anchor, items);
             }
             HitId::TglMinToTray => {
+                self.dropdown = None;
                 let p = self.settings.active_profile_mut();
                 p.minimize_to_tray = !p.minimize_to_tray;
                 self.settings.save();
@@ -651,6 +774,7 @@ impl AppState {
                 self.toast = "Tray behavior saved.".into();
             }
             HitId::TglCloseToTray => {
+                self.dropdown = None;
                 let p = self.settings.active_profile_mut();
                 p.close_to_tray = !p.close_to_tray;
                 self.settings.save();
@@ -658,6 +782,7 @@ impl AppState {
                 self.toast = "Close behavior saved.".into();
             }
             HitId::TglAutostart => {
+                self.dropdown = None;
                 let next = !power::autostart_is_enabled();
                 let ok = power::autostart_set_enabled(next);
                 self.toast = if ok {
@@ -671,6 +796,7 @@ impl AppState {
                 };
             }
             HitId::ScanRun => {
+                self.dropdown = None;
                 self.scan_items = scanner::scan_system();
                 self.scan_scroll = 0;
                 let active_count = self.scan_items.iter().filter(|i| !i.is_already_blocked()).count();
@@ -681,11 +807,13 @@ impl AppState {
                 self.append_log(format!("[Scan] {}", self.toast));
             }
             HitId::ScanBlock => {
+                self.dropdown = None;
                 let (_ok, msg) = scanner::block_selected_with_backup(&self.scan_items);
                 self.append_log(format!("[Block] {msg}"));
                 self.toast = msg;
             }
             HitId::ScanRollback => {
+                self.dropdown = None;
                 let (_ok, msg) = scanner::run_rollback();
                 self.append_log(format!("[Rollback] {msg}"));
                 self.toast = msg;
@@ -697,6 +825,7 @@ impl AppState {
                     }
                 }
             }
+            HitId::DropdownItem(_) => {}
         }
         unsafe {
             InvalidateRect(self.hwnd, null(), 0);
@@ -704,18 +833,23 @@ impl AppState {
     }
 
     fn resize_for_log(&self) {
-        let base_h = if self.log_open { 565 } else { 475 };
-        let w = self.s(540);
-        let h = self.s(base_h);
+        // Don't force-resize when the window is maximized
+        if unsafe { IsZoomed(self.hwnd) } != 0 {
+            return;
+        }
+        let base_h = if self.log_open { 600 } else { 510 };
+        let mut rc: RECT = unsafe { std::mem::zeroed() };
         unsafe {
+            windows_sys::Win32::UI::WindowsAndMessaging::GetWindowRect(self.hwnd, &mut rc);
+            let cur_w = (rc.right - rc.left).max(self.s(550));
             SetWindowPos(
                 self.hwnd,
                 null_mut(),
                 0,
                 0,
-                w,
-                h,
-                SWP_NOZORDER | SWP_NOACTIVATE | 0x0002, // SWP_NOMOVE
+                cur_w,
+                self.s(base_h),
+                SWP_NOZORDER | SWP_NOACTIVATE | 0x0002,
             );
         }
     }
@@ -743,13 +877,17 @@ impl AppState {
             DeleteObject(bg_brush as _);
             SetBkMode(mem_dc, TRANSPARENT as i32);
 
+            // Center content gracefully when maximized on wide displays
+            let max_content = self.s(760);
             let pad = self.s(18);
+            let content_w = (w - pad * 2).min(max_content);
+            let cx = (w - content_w) / 2;
             let mut y = self.s(14);
 
             // Header
             let prof_name = self.settings.active_profile().name.clone();
             let title = format!("PowerOpt  ·  {prof_name}");
-            draw_text(mem_dc, self.font_title, COL_TEXT, pad, y, w - pad * 2 - self.s(40), self.s(22), &title, DT_LEFT);
+            draw_text(mem_dc, self.font_title, COL_TEXT, cx, y, content_w - self.s(74), self.s(22), &title, DT_LEFT);
 
             let pwr = power::get_power_info();
             let mut meta_parts = Vec::new();
@@ -771,19 +909,20 @@ impl AppState {
                 mem_dc,
                 self.font_small,
                 COL_MUTED,
-                pad,
+                cx,
                 y + self.s(22),
-                w - pad * 2 - self.s(44),
+                content_w - self.s(74),
                 self.s(18),
                 &meta_parts.join("  ·  "),
                 DT_LEFT,
             );
 
             // Gear / Back button
+            let gear_w = self.s(if self.settings_open { 64 } else { 32 });
             let gear_rc = RECT {
-                left: w - pad - self.s(if self.settings_open { 64 } else { 32 }),
+                left: cx + content_w - gear_w,
                 top: y + self.s(4),
-                right: w - pad,
+                right: cx + content_w,
                 bottom: y + self.s(34),
             };
             self.draw_button(
@@ -797,21 +936,22 @@ impl AppState {
 
             y += self.s(50);
 
+            let log_h = if self.log_open { self.s(86) } else { 0 };
+            let footer_y = h - self.s(28) - log_h;
+
             if !self.settings_open {
-                self.paint_main_view(mem_dc, pad, y, w - pad * 2);
+                self.paint_main_view(mem_dc, cx, y, content_w);
             } else {
-                self.paint_settings_view(mem_dc, pad, y, w - pad * 2);
+                self.paint_settings_view(mem_dc, cx, y, content_w, footer_y - y - self.s(8));
             }
 
             // Footer
-            let log_h = if self.log_open { self.s(86) } else { 0 };
-            let footer_y = h - self.s(28) - log_h;
-            draw_text(mem_dc, self.font_small, COL_MUTED, pad, footer_y, w - pad * 2 - self.s(70), self.s(20), &self.toast, DT_LEFT);
+            draw_text(mem_dc, self.font_small, COL_MUTED, cx, footer_y, content_w - self.s(70), self.s(20), &self.toast, DT_LEFT);
 
             let log_btn = RECT {
-                left: w - pad - self.s(64),
+                left: cx + content_w - self.s(64),
                 top: footer_y,
-                right: w - pad,
+                right: cx + content_w,
                 bottom: footer_y + self.s(20),
             };
             let log_lbl = if self.log_open { "Hide Log" } else { "Log" };
@@ -830,9 +970,9 @@ impl AppState {
 
             if self.log_open {
                 let lrc = RECT {
-                    left: pad,
+                    left: cx,
                     top: footer_y + self.s(24),
-                    right: w - pad,
+                    right: cx + content_w,
                     bottom: h - self.s(10),
                 };
                 draw_round_box(mem_dc, lrc, rgb(0x06, 0x06, 0x06), COL_BORDER, self.s(4));
@@ -842,6 +982,45 @@ impl AppState {
                     draw_text(mem_dc, self.font_mono, COL_MUTED, lrc.left + self.s(8), ly, lrc.right - lrc.left - self.s(16), self.s(14), line, DT_LEFT);
                     ly += self.s(14);
                 }
+            }
+
+            // Pure Dark-Mode Dropdown Overlay (rendered on top of everything)
+            if let Some(dd) = &self.dropdown {
+                let pr = dd.popup_rect;
+                draw_round_box(mem_dc, pr, COL_DROPDOWN_BG, COL_BORDER_ACT, self.s(6));
+                let item_h = self.s(28);
+                let mut iy = pr.top + self.s(4);
+                let mut dd_hits = Vec::with_capacity(dd.items.len());
+                for (idx, (label, checked)) in dd.items.iter().enumerate() {
+                    let ir = RECT {
+                        left: pr.left + self.s(4),
+                        top: iy,
+                        right: pr.right - self.s(4),
+                        bottom: iy + item_h,
+                    };
+                    let hid = HitId::DropdownItem(idx);
+                    if self.hover == Some(hid) {
+                        draw_round_box(mem_dc, ir, COL_DROPDOWN_HOVER, COL_DROPDOWN_HOVER, self.s(4));
+                    }
+                    if *checked {
+                        draw_text(mem_dc, self.font_bold, COL_ACCENT, ir.left + self.s(8), ir.top, self.s(16), item_h, "✓", DT_LEFT);
+                    }
+                    draw_text(
+                        mem_dc,
+                        if *checked { self.font_bold } else { self.font_small },
+                        COL_TEXT,
+                        ir.left + self.s(26),
+                        ir.top,
+                        ir.right - ir.left - self.s(34),
+                        item_h,
+                        label,
+                        DT_LEFT,
+                    );
+                    dd_hits.push(HitRect { rect: ir, id: hid });
+                    iy += item_h;
+                }
+                // Put dropdown hits at the front so they take priority over underlying controls
+                self.hits.splice(0..0, dd_hits);
             }
 
             BitBlt(hdc, 0, 0, w, h, mem_dc, 0, 0, SRCCOPY);
@@ -863,7 +1042,7 @@ impl AppState {
         ];
 
         for (mode, hit_id, title, sub) in rows {
-            let row_h = self.s(if mode == PowerModeId::None { 50 } else { 56 });
+            let row_h = self.s(if mode == PowerModeId::None { 50 } else { 58 });
             let r = RECT { left: x, top: y, right: x + w, bottom: y + row_h };
             let active = self.settings.active_mode == mode;
             let hovered = self.hover == Some(hit_id);
@@ -886,8 +1065,8 @@ impl AppState {
                 }
             }
 
-            draw_text(hdc, self.font_bold, COL_TEXT, r.left + self.s(15), r.top + self.s(9), w - self.s(75), self.s(18), title, DT_LEFT);
-            draw_text(hdc, self.font_small, COL_MUTED, r.left + self.s(15), r.top + self.s(29), w - self.s(75), self.s(16), &sub, DT_LEFT);
+            draw_text(hdc, self.font_bold, COL_TEXT, r.left + self.s(15), r.top + self.s(10), w - self.s(75), self.s(18), title, DT_LEFT);
+            draw_text(hdc, self.font_small, COL_MUTED, r.left + self.s(15), r.top + self.s(30), w - self.s(75), self.s(16), &sub, DT_LEFT);
 
             if active {
                 draw_text(hdc, self.font_small, COL_TEXT, r.right - self.s(62), r.top, self.s(48), row_h, "Active", DT_RIGHT);
@@ -898,8 +1077,7 @@ impl AppState {
         }
     }
 
-    fn paint_settings_view(&mut self, hdc: *mut core::ffi::c_void, x: i32, mut y: i32, w: i32) {
-        // Sub-tabs
+    fn paint_settings_view(&mut self, hdc: *mut core::ffi::c_void, x: i32, mut y: i32, w: i32, avail_h: i32) {
         let tabs = [
             (SettingsTab::Profiles, HitId::TabProfiles, "Profiles", self.s(70)),
             (SettingsTab::Behavior, HitId::TabBehavior, "Behavior", self.s(78)),
@@ -933,22 +1111,21 @@ impl AppState {
         }
 
         y += self.s(34);
+        let body_h = (avail_h - self.s(34)).max(self.s(200));
 
         match self.settings_tab {
             SettingsTab::Profiles => self.paint_profiles_tab(hdc, x, y, w),
             SettingsTab::Behavior => self.paint_behavior_tab(hdc, x, y, w),
-            SettingsTab::Scan => self.paint_scan_tab(hdc, x, y, w),
+            SettingsTab::Scan => self.paint_scan_tab(hdc, x, y, w, body_h),
         }
     }
 
     fn paint_profiles_tab(&mut self, hdc: *mut core::ffi::c_void, x: i32, mut y: i32, w: i32) {
-        // Profile picker row
         let picker_rc = RECT { left: x, top: y, right: x + w, bottom: y + self.s(28) };
         let prof_name = self.settings.active_profile().name.clone();
         self.draw_selector_row(hdc, picker_rc, "Active Profile", &prof_name, HitId::PickProfile);
         y += self.s(34);
 
-        // Action buttons
         let btns = [
             (HitId::DupProfile, "Duplicate", self.s(76)),
             (HitId::DelProfile, "Delete", self.s(62)),
@@ -964,7 +1141,6 @@ impl AppState {
         }
         y += self.s(33);
 
-        // Mode editor selector pills
         let modes = [
             (PowerModeId::Eco, HitId::EditEco, "Eco", self.s(54)),
             (PowerModeId::Entertainment, HitId::EditEntertainment, "Entertainment", self.s(102)),
@@ -1011,7 +1187,7 @@ impl AppState {
         for (lbl, val, hid) in fields {
             let r = RECT { left: x, top: y, right: x + w, bottom: y + self.s(26) };
             self.draw_selector_row(hdc, r, lbl, &val, hid);
-            y += self.s(28);
+            y += self.s(29);
         }
     }
 
@@ -1059,7 +1235,7 @@ impl AppState {
         }
     }
 
-    fn paint_scan_tab(&mut self, hdc: *mut core::ffi::c_void, x: i32, mut y: i32, w: i32) {
+    fn paint_scan_tab(&mut self, hdc: *mut core::ffi::c_void, x: i32, mut y: i32, w: i32, body_h: i32) {
         let btns = [
             (HitId::ScanRun, "Scan System", self.s(92)),
             (HitId::ScanBlock, "Block Selected (Backup)", self.s(152)),
@@ -1087,7 +1263,8 @@ impl AppState {
         );
         y += self.s(22);
 
-        let list_rc = RECT { left: x, top: y, right: x + w, bottom: y + self.s(250) };
+        let list_h = (body_h - self.s(54)).max(self.s(140));
+        let list_rc = RECT { left: x, top: y, right: x + w, bottom: y + list_h };
         draw_round_box(hdc, list_rc, rgb(0x06, 0x06, 0x06), COL_BORDER, self.s(5));
 
         if self.scan_items.is_empty() {
@@ -1131,7 +1308,8 @@ impl AppState {
     }
 
     fn draw_selector_row(&mut self, hdc: *mut core::ffi::c_void, r: RECT, label: &str, value: &str, id: HitId) {
-        let hovered = self.hover == Some(id);
+        let is_open = self.dropdown.as_ref().map(|d| d.owner == id).unwrap_or(false);
+        let hovered = self.hover == Some(id) || is_open;
         draw_round_box(hdc, r, if hovered { COL_ROW_HOVER } else { COL_ROW }, if hovered { COL_BORDER_ACT } else { COL_BORDER }, self.s(4));
         let h = r.bottom - r.top;
         draw_text(hdc, self.font_small, COL_MUTED, r.left + self.s(10), r.top, self.s(165), h, label, DT_LEFT);
@@ -1153,7 +1331,7 @@ impl AppState {
             r.right - r.left,
             r.bottom - r.top,
             text,
-            windows_sys::Win32::Graphics::Gdi::DT_CENTER,
+            DT_CENTER,
         );
     }
 }
@@ -1201,11 +1379,15 @@ fn draw_text(
             wide.as_mut_ptr(),
             wide.len() as i32,
             &mut r,
-            align | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS,
+            align | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX,
         );
         SelectObject(hdc, old_font);
         let _ = GetStockObject(NULL_PEN);
     }
+}
+
+fn point_in_rect(x: i32, y: i32, r: RECT) -> bool {
+    x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
 }
 
 fn save_json_dialog(hwnd: HWND, default_name: &str) -> Option<PathBuf> {
@@ -1281,12 +1463,26 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 
     match msg {
         WM_ERASEBKGND => 1,
+        WM_GETMINMAXINFO => {
+            let mmi = &mut *(lparam as *mut MINMAXINFO);
+            mmi.ptMinTrackSize = POINT {
+                x: state.s(500),
+                y: state.s(490),
+            };
+            0
+        }
+        WM_SIZE => {
+            state.dropdown = None;
+            InvalidateRect(hwnd, null(), 0);
+            0
+        }
         WM_PAINT => {
             state.paint();
             0
         }
         WM_DPICHANGED => {
             state.dpi = ((wparam as u32) & 0xFFFF).max(96);
+            state.dropdown = None;
             state.rebuild_fonts();
             let suggested = &*(lparam as *const RECT);
             SetWindowPos(
@@ -1301,14 +1497,29 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
             InvalidateRect(hwnd, null(), 0);
             0
         }
+        WM_KEYDOWN => {
+            if wparam as u16 == VK_ESCAPE && state.dropdown.is_some() {
+                state.dropdown = None;
+                InvalidateRect(hwnd, null(), 0);
+            }
+            0
+        }
         WM_MOUSEMOVE => {
             let x = (lparam as i32 & 0xFFFF) as i16 as i32;
             let y = ((lparam as i32 >> 16) & 0xFFFF) as i16 as i32;
-            let found = state
-                .hits
-                .iter()
-                .find(|h| x >= h.rect.left && x <= h.rect.right && y >= h.rect.top && y <= h.rect.bottom)
-                .map(|h| h.id);
+            let found = if let Some(dd) = &state.dropdown {
+                if point_in_rect(x, y, dd.popup_rect) {
+                    state
+                        .hits
+                        .iter()
+                        .find(|h| matches!(h.id, HitId::DropdownItem(_)) && point_in_rect(x, y, h.rect))
+                        .map(|h| h.id)
+                } else {
+                    None
+                }
+            } else {
+                state.hits.iter().find(|h| point_in_rect(x, y, h.rect)).map(|h| h.id)
+            };
             if found != state.hover {
                 state.hover = found;
                 InvalidateRect(hwnd, null(), 0);
@@ -1326,10 +1537,33 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
         WM_LBUTTONDOWN => {
             let x = (lparam as i32 & 0xFFFF) as i16 as i32;
             let y = ((lparam as i32 >> 16) & 0xFFFF) as i16 as i32;
+
+            // If dark dropdown is open, handle click inside it or dismiss when clicking outside
+            if let Some(dd) = &state.dropdown {
+                if point_in_rect(x, y, dd.popup_rect) {
+                    let item_hit = state
+                        .hits
+                        .iter()
+                        .find(|h| matches!(h.id, HitId::DropdownItem(_)) && point_in_rect(x, y, h.rect))
+                        .map(|h| (h.id, h.rect));
+                    if let Some((id, anchor)) = item_hit {
+                        state.handle_click(id, anchor);
+                    }
+                    return 0;
+                } else {
+                    let was_owner_anchor = point_in_rect(x, y, dd.anchor);
+                    state.dropdown = None;
+                    InvalidateRect(hwnd, null(), 0);
+                    if was_owner_anchor {
+                        return 0;
+                    }
+                }
+            }
+
             let hit = state
                 .hits
                 .iter()
-                .find(|h| x >= h.rect.left && x <= h.rect.right && y >= h.rect.top && y <= h.rect.bottom)
+                .find(|h| !matches!(h.id, HitId::DropdownItem(_)) && point_in_rect(x, y, h.rect))
                 .map(|h| (h.id, h.rect));
             if let Some((id, anchor)) = hit {
                 state.handle_click(id, anchor);
@@ -1425,9 +1659,8 @@ pub fn run(start_minimized: bool) {
         let state = Box::new(AppState::new(start_minimized));
         let state_ptr = Box::into_raw(state);
 
-        // Initial centered size (scaled automatically on WM_CREATE / WM_DPICHANGED)
-        let init_w = 540;
-        let init_h = 475;
+        let init_w = 550;
+        let init_h = 510;
         let sx = GetSystemMetrics(SM_CXSCREEN);
         let sy = GetSystemMetrics(SM_CYSCREEN);
         let px = if sx > init_w { (sx - init_w) / 2 } else { CW_USEDEFAULT };
@@ -1437,7 +1670,7 @@ pub fn run(start_minimized: bool) {
             0,
             class_name.as_ptr(),
             title.as_ptr(),
-            WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN,
+            WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
             px,
             py,
             init_w,
@@ -1453,7 +1686,6 @@ pub fn run(start_minimized: bool) {
             return;
         }
 
-        // Apply exact DPI-scaled window size centered on screen
         let dpi = GetDpiForWindow(hwnd).max(96) as i32;
         let sw = (init_w * dpi + 48) / 96;
         let sh = (init_h * dpi + 48) / 96;
