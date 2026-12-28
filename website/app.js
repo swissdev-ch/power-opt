@@ -147,7 +147,7 @@
           <p><strong>SwissDev (PowerOpt Project)</strong><br/>Private, non-commercial software project<br/>Switzerland</p>
           <h4>Contact</h4>
           <p>Email: <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a><br/>
-          Repository: <a href="https://github.com/jbrunner-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/jbrunner-ch/power-opt</a></p>
+          Repository: <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a></p>
           <h4>Disclaimer &amp; Liability</h4>
           <p>PowerOpt is provided free of charge as a private, non-commercial project ("AS IS") without any warranty. The author assumes no liability for damages resulting from the use of this website or software, except in cases of intent or gross negligence where mandatory law applies.</p>
           <h4>External Links</h4>
@@ -177,7 +177,7 @@
           <h4>Restrictions</h4>
           <p>Without prior written permission (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>), you may <strong>not</strong> redistribute, republish, share modified builds or public forks containing modified code, mirror installers, or use PowerOpt commercially.</p>
           <h4>Full License Text</h4>
-          <p>Read the complete license in the repository: <a href="https://github.com/jbrunner-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/jbrunner-ch/power-opt/blob/main/LICENSE</a></p>
+          <p>Read the complete license in the repository: <a href="https://github.com/swissdev-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt/blob/main/LICENSE</a></p>
         `,
       },
     },
@@ -189,7 +189,7 @@
           <p><strong>SwissDev (PowerOpt Projekt)</strong><br/>Privates, nicht-kommerzielles Softwareprojekt<br/>Schweiz</p>
           <h4>Kontakt</h4>
           <p>E-Mail: <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a><br/>
-          Repository: <a href="https://github.com/jbrunner-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/jbrunner-ch/power-opt</a></p>
+          Repository: <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a></p>
           <h4>Haftungsausschluss</h4>
           <p>PowerOpt wird kostenlos im Rahmen eines privaten, nicht-kommerziellen Projekts („wie besehen“ / AS IS) ohne Gewährleistung bereitgestellt. Jegliche Haftung für Schäden aus der Nutzung dieser Website oder der Software wird im gesetzlich zulässigen Umfang ausgeschlossen.</p>
           <h4>Externe Links</h4>
@@ -219,7 +219,7 @@
           <h4>Einschränkungen</h4>
           <p>Ohne vorherige schriftliche Zustimmung (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>) ist es <strong>nicht erlaubt</strong>, originale oder veränderte Versionen (Quellcode oder Binaries) neu zu veröffentlichen, weiterzuverbreiten oder kommerziell zu nutzen.</p>
           <h4>Vollständiger Lizenztext</h4>
-          <p>Den verbindlichen Lizenztext findest du im Repository: <a href="https://github.com/jbrunner-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/jbrunner-ch/power-opt/blob/main/LICENSE</a></p>
+          <p>Den verbindlichen Lizenztext findest du im Repository: <a href="https://github.com/swissdev-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt/blob/main/LICENSE</a></p>
         `,
       },
     },

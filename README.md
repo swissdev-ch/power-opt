@@ -6,7 +6,7 @@ Ultra-lightweight, **native Rust + Win32** Windows 11 power & display utility fo
 
 ## Download & Install
 
-Visit **[power-opt.web.app](https://power-opt.web.app)** or download directly from **[GitHub Releases](https://github.com/jbrunner-ch/power-opt/releases/latest)** (built transparently via GitHub Actions with `SHA256SUMS.txt`):
+Visit **[power-opt.web.app](https://power-opt.web.app)** or download directly from **[GitHub Releases](https://github.com/swissdev-ch/power-opt/releases/latest)** (built transparently via GitHub Actions with `SHA256SUMS.txt`):
 
 - **Windows 11 x64 Installer (Intel & AMD):** `PowerOpt-Setup-v2.1.0-win-x64.exe`
 - **Windows 11 ARM64 Installer (Snapdragon / ARM):** `PowerOpt-Setup-v2.1.0-win-arm64.exe`

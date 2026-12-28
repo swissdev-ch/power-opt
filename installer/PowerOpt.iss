@@ -23,7 +23,7 @@
 
 #define MyAppPublisher "SwissDev"
 #define MyAppURL "https://power-opt.web.app"
-#define MyAppRepoURL "https://github.com/jbrunner-ch/power-opt"
+#define MyAppRepoURL "https://github.com/swissdev-ch/power-opt"
 #define MyAppExeName "PowerOpt.exe"
 
 [Setup]
