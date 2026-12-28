@@ -1,386 +1,397 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PowerOpt — Native Rust Power &amp; Display Utility for Windows 11</title>
-  <meta name="description" content="Ultra-lightweight native Rust + Win32 utility for Windows 11. Switch refresh rate, HDR, power plans, CPU boost, max CPU state &amp; Battery Saver in one click — ~470 KB, ~2–5 MB RAM, zero dependencies." />
+  <title>PowerOpt â€” Power &amp; Display Utility fÃ¼r Windows 11</title>
+  <meta name="description" content="Natives Rust + Win32 Utility fÃ¼r Windows 11 (x64 &amp; ARM64). Bildwiederholfrequenz, HDR, Energieplan, CPU-Boost, Prozessorlimit und Battery Saver ohne Hintergrunddienst." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="ambient-grid" aria-hidden="true"></div>
-
-  <!-- Navigation -->
-  <header class="nav-wrap">
-    <nav class="container nav">
-      <a href="#top" class="brand">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-            <circle cx="12" cy="12" r="10.2" stroke="#10B981" stroke-width="1.6"/>
-            <path d="M13.4 4.8L6.8 13h4.9l-1.5 6.2 6.9-8.6h-4.7l1-5.8z" fill="#10B981"/>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <a href="#top" class="brand">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="#3fb950" stroke-width="1.6"/>
+            <path d="M13.4 4.8L6.8 13h4.9l-1.5 6.2 6.9-8.6h-4.7l1-5.8z" fill="#3fb950"/>
           </svg>
-        </span>
-        <span class="brand-name">PowerOpt</span>
-        <span class="badge-rust">RUST · WIN32</span>
-      </a>
-
-      <div class="nav-links">
-        <a href="#features" data-i18n="nav_features">Features</a>
-        <a href="#rust" data-i18n="nav_rust">Efficiency</a>
-        <a href="#download" data-i18n="nav_download">Download</a>
+          <span>PowerOpt</span>
+        </a>
+        <span class="mono-tag">[Rust Â· Win32]</span>
       </div>
 
-      <div class="nav-actions">
-        <button id="langToggle" class="lang-btn" type="button" aria-label="Switch language">
-          <span class="lang-opt" data-lang="en">EN</span>
-          <span class="lang-sep">/</span>
+      <nav class="header-nav" aria-label="Navigation">
+        <a href="#features" data-i18n="nav_features">Funktionen</a>
+        <a href="#benchmarks" data-i18n="nav_benchmarks">Benchmarks</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+        <a href="https://github.com/swissdev-ch/power-opt#readme" target="_blank" rel="noopener noreferrer" data-i18n="nav_docs">Docs</a>
+      </nav>
+
+      <div class="header-right">
+        <button id="langToggle" class="lang-switch" type="button" aria-label="Sprache wechseln">
           <span class="lang-opt" data-lang="de">DE</span>
+          <span class="sep">/</span>
+          <span class="lang-opt" data-lang="en">EN</span>
         </button>
-        <a class="star-btn" href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-            <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/>
-          </svg>
-          <span data-i18n="nav_star">Star on GitHub</span>
+        <a class="gh-link" href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">
+          GitHub <span aria-hidden="true">â†—</span>
         </a>
       </div>
-    </nav>
+    </div>
   </header>
 
   <main id="top">
-    <!-- Hero Section -->
-    <section class="hero container">
-      <div class="hero-copy reveal">
-        <div class="pill">
-          <span class="pulse-dot"></span>
-          <span data-i18n="hero_pill">Native Rust + Win32 · Zero Dependencies · Windows 11 x64 &amp; ARM64</span>
-        </div>
-
-        <h1 data-i18n="hero_title">Full control over your Windows 11 power &amp; display. Zero bloat.</h1>
-
-        <p class="hero-sub" data-i18n="hero_sub">
-          Switch refresh rate, HDR, power plans, CPU Turbo Boost, max CPU state, and Battery Saver in a single click — engineered purely in Rust for ~470 KB size, ~2–5 MB RAM, and 0% idle CPU.
+    <!-- Hero: 2-Spalten asymmetrisch -->
+    <section class="wrap hero">
+      <div class="hero-left">
+        <p class="mono-meta">v2.1.0 Â· Windows 11 x64 / ARM64 Â· +crt-static</p>
+        <h1 data-i18n="hero_title">Power &amp; Display Utility fÃ¼r Windows 11</h1>
+        <p class="hero-desc" data-i18n="hero_desc">
+          Schaltet Bildwiederholfrequenz, HDR, Windows-Energieplan, CPU-Turbo-Boost, Prozessorlimit und Battery Saver direkt Ã¼ber native Win32-APIs. Kompiliert in Rust als einzelne <code>~470 KB</code>-Binary mit <code>~2â€“5 MB</code> RAM im Tray und <code>0 %</code> Idle-Last.
         </p>
 
-        <div class="hero-cta">
-          <a href="#download" class="btn btn-primary">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span data-i18n="hero_btn_download">Download Installer</span>
-          </a>
-          <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
-              <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/>
-            </svg>
-            <span data-i18n="hero_btn_github">View on GitHub</span>
-          </a>
+        <div class="hero-actions">
+          <a href="#download" class="btn btn-primary" data-i18n="hero_dl">Download v2.1.0</a>
+          <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="hero_gh">GitHub-Repository â†—</a>
         </div>
 
-        <div class="hero-stats">
-          <div class="stat">
-            <span class="stat-val">~470 KB</span>
-            <span class="stat-lbl" data-i18n="stat_size">Standalone Native EXE</span>
-          </div>
-          <div class="stat">
-            <span class="stat-val">2–5 MB</span>
-            <span class="stat-lbl" data-i18n="stat_ram">Idle Tray RAM</span>
-          </div>
-          <div class="stat">
-            <span class="stat-val">0%</span>
-            <span class="stat-lbl" data-i18n="stat_cpu">Idle CPU · Zero Timers</span>
-          </div>
-          <div class="stat">
-            <span class="stat-val">0</span>
-            <span class="stat-lbl" data-i18n="stat_deps">Runtime Dependencies</span>
-          </div>
-        </div>
+        <p class="hero-footnote mono">
+          <span data-i18n="hero_foot_prefix">Installer fÃ¼r</span> <code>x64</code> &amp; <code>ARM64</code> Â·
+          <a href="https://github.com/swissdev-ch/power-opt/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="hero_foot_zip">Portable ZIP &amp; SHA256SUMS.txt</a>
+        </p>
       </div>
 
-      <!-- Interactive Live App Preview (Matches Real PowerOpt Native Rust UI) -->
-      <div class="hero-preview reveal" data-delay="120">
-        <div class="app-window" id="appSimulator">
-          <div class="app-titlebar">
-            <div class="app-titlebar-left">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" stroke="#10B981" stroke-width="1.8"/>
-                <path d="M13.4 4.8L6.8 13h4.9l-1.5 6.2 6.9-8.6h-4.7l1-5.8z" fill="#10B981"/>
+      <!-- Rechte Spalte: Realistische Win32-Vorschau -->
+      <div class="hero-right">
+        <div class="win32-frame" id="appSimulator">
+          <div class="win32-titlebar">
+            <div class="win32-title">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" stroke="#3fb950" stroke-width="1.8"/>
+                <path d="M13.4 4.8L6.8 13h4.9l-1.5 6.2 6.9-8.6h-4.7l1-5.8z" fill="#3fb950"/>
               </svg>
               <span>PowerOpt</span>
             </div>
-            <div class="app-titlebar-controls" aria-hidden="true">
+            <div class="win32-sysbtns" aria-hidden="true">
               <span>&#x2013;</span><span>&#x25A1;</span><span>&#x2715;</span>
             </div>
           </div>
 
-          <div class="app-body">
-            <div class="app-header">
+          <div class="win32-body">
+            <div class="win32-head">
               <div>
-                <div class="app-heading">PowerOpt <span class="muted">· My Profile</span></div>
-                <div class="app-meta" id="simMeta">2880 × 1800 · 60 Hz · HDR On · Battery 78%</div>
+                <div class="win32-heading">PowerOpt <span class="muted">Â· My Profile</span></div>
+                <div class="win32-meta mono" id="simMeta">2880 Ã— 1800 Â· 60 Hz Â· HDR On Â· Battery 78%</div>
               </div>
-              <div class="app-gear" aria-hidden="true">⚙</div>
+              <span class="win32-gear" aria-hidden="true">âš™</span>
             </div>
 
-            <div class="sim-hint" data-i18n="sim_hint">Interactive preview — click any mode below:</div>
-
-            <div class="mode-list" role="radiogroup" aria-label="PowerOpt mode preview">
+            <div class="mode-list" role="radiogroup" aria-label="PowerOpt Modi">
               <button type="button" class="mode-row" data-mode="eco">
-                <span class="mode-bar"></span>
-                <span class="mode-info">
-                  <span class="mode-title">Eco Mode</span>
-                  <span class="mode-sub">60 Hz · HDR off · Power Saver · Battery Saver on · Boost off · CPU 70%</span>
+                <span class="mode-ind"></span>
+                <span class="mode-text">
+                  <span class="mode-name">Eco Mode</span>
+                  <span class="mode-spec mono">60 Hz Â· HDR off Â· Power Saver Â· Battery Saver on Â· Boost off Â· CPU 70%</span>
                 </span>
-                <span class="mode-active">Active</span>
+                <span class="mode-state mono">Active</span>
               </button>
 
               <button type="button" class="mode-row active" data-mode="entertainment">
-                <span class="mode-bar"></span>
-                <span class="mode-info">
-                  <span class="mode-title">Entertainment</span>
-                  <span class="mode-sub">60 Hz · HDR on · Power Saver · Boost off · CPU 70%</span>
+                <span class="mode-ind"></span>
+                <span class="mode-text">
+                  <span class="mode-name">Entertainment</span>
+                  <span class="mode-spec mono">60 Hz Â· HDR on Â· Power Saver Â· Boost off Â· CPU 70%</span>
                 </span>
-                <span class="mode-active">Active</span>
+                <span class="mode-state mono">Active</span>
               </button>
 
               <button type="button" class="mode-row" data-mode="balanced">
-                <span class="mode-bar"></span>
-                <span class="mode-info">
-                  <span class="mode-title">Balanced</span>
-                  <span class="mode-sub">60 Hz · Balanced · Battery Saver default · CPU 100%</span>
+                <span class="mode-ind"></span>
+                <span class="mode-text">
+                  <span class="mode-name">Balanced</span>
+                  <span class="mode-spec mono">60 Hz Â· Balanced Â· Battery Saver default Â· CPU 100%</span>
                 </span>
-                <span class="mode-active">Active</span>
+                <span class="mode-state mono">Active</span>
               </button>
 
               <button type="button" class="mode-row" data-mode="performance">
-                <span class="mode-bar"></span>
-                <span class="mode-info">
-                  <span class="mode-title">Performance</span>
-                  <span class="mode-sub">120 Hz · Best Performance · Battery Saver off · Full Boost</span>
+                <span class="mode-ind"></span>
+                <span class="mode-text">
+                  <span class="mode-name">Performance</span>
+                  <span class="mode-spec mono">120 Hz Â· Best Performance Â· Battery Saver off Â· Full Boost</span>
                 </span>
-                <span class="mode-active">Active</span>
+                <span class="mode-state mono">Active</span>
               </button>
 
-              <button type="button" class="mode-row mode-row-off" data-mode="off">
-                <span class="mode-bar"></span>
-                <span class="mode-info">
-                  <span class="mode-title">Off (Windows Default)</span>
-                  <span class="mode-sub" data-i18n="sim_off_sub">Let Windows manage power and display settings</span>
+              <button type="button" class="mode-row" data-mode="off">
+                <span class="mode-ind"></span>
+                <span class="mode-text">
+                  <span class="mode-name">Off (Windows Default)</span>
+                  <span class="mode-spec" data-i18n="sim_off">Windows steuert Energieplan und Display selbststÃ¤ndig</span>
                 </span>
-                <span class="mode-active">Active</span>
+                <span class="mode-state mono">Active</span>
               </button>
             </div>
 
-            <div class="app-footer">
-              <span id="simToast">Entertainment active.</span>
-              <span class="sim-telemetry" id="simTelemetry">~5.4 W · Fan Silent</span>
+            <div class="win32-statusbar mono">
+              <span id="simStatus">Entertainment active Â· ~5.4 W Â· Fan Silent</span>
+              <span class="muted">Log</span>
             </div>
+          </div>
+        </div>
+        <p class="preview-caption mono" data-i18n="sim_caption">Interaktive Vorschau â€” Modi anklickbar</p>
+      </div>
+    </section>
+
+    <!-- Benchmarks: Tabelle statt Kacheln -->
+    <section id="benchmarks" class="section">
+      <div class="wrap">
+        <div class="section-bar">
+          <h2 data-i18n="bench_title">Ressourcenverbrauch &amp; Architektur</h2>
+          <span class="mono muted" data-i18n="bench_sub">Messwerte im Leerlauf (Windows 11, System-Tray)</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_impl">Implementierung</th>
+                <th data-i18n="th_ram">Tray-RAM (Working Set)</th>
+                <th data-i18n="th_size">Binary-GrÃ¶ÃŸe</th>
+                <th data-i18n="th_deps">Runtime-AbhÃ¤ngigkeiten</th>
+                <th data-i18n="th_poll">Polling / Timer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td class="mono"><strong>PowerOpt (Rust / Win32)</strong></td>
+                <td class="mono">
+                  <div class="ram-cell">
+                    <span class="accent">2â€“5 MB</span>
+                    <span class="bar-track"><span class="bar-fill accent-bg" style="width: 3%"></span></span>
+                  </div>
+                </td>
+                <td class="mono">~470 KB</td>
+                <td class="mono" data-i18n="td_deps_rust">Keine (+crt-static)</td>
+                <td class="mono accent" data-i18n="td_poll_rust">0 (Event-basiert)</td>
+              </tr>
+              <tr>
+                <td class="mono muted">.NET / WPF Utility</td>
+                <td class="mono muted">
+                  <div class="ram-cell">
+                    <span>35â€“70 MB</span>
+                    <span class="bar-track"><span class="bar-fill muted-bg" style="width: 24%"></span></span>
+                  </div>
+                </td>
+                <td class="mono muted">~65 MB (self-contained)</td>
+                <td class="mono muted">.NET Desktop Runtime</td>
+                <td class="mono muted" data-i18n="td_poll_mid">Oft DispatcherTimer</td>
+              </tr>
+              <tr>
+                <td class="mono muted">Electron / OEM-Suite</td>
+                <td class="mono muted">
+                  <div class="ram-cell">
+                    <span>180â€“350 MB</span>
+                    <span class="bar-track"><span class="bar-fill muted-bg" style="width: 100%"></span></span>
+                  </div>
+                </td>
+                <td class="mono muted">120â€“400 MB</td>
+                <td class="mono muted">Chromium + Node.js + Dienste</td>
+                <td class="mono muted" data-i18n="td_poll_high">Dauerhafte Dienste &amp; Telemetrie</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ol class="guarantees">
+          <li>
+            <span class="g-key mono">01 Â· EVENT-DRIVEN</span>
+            <p data-i18n="g1">
+              Kein Polling, kein Hintergrunddienst: reine Win32-Nachrichtenschleife mit <code>WM_POWERBROADCAST</code> fÃ¼r Stromwechsel und <code>K32EmptyWorkingSet</code> beim Minimieren ins Tray.
+            </p>
+          </li>
+          <li>
+            <span class="g-key mono">02 Â· &lt; 30 MS START</span>
+            <p data-i18n="g2">
+              Kompiliert mit LTO und statisch gelinkter C-Runtime (<code>+crt-static</code>). BenÃ¶tigt weder .NET noch WebView2 oder Visual C++ Redistributable.
+            </p>
+          </li>
+          <li>
+            <span class="g-key mono">03 Â· GDI + DPI V2</span>
+            <p data-i18n="g3">
+              Doppelt gepuffertes GDI-Rendering mit <code>Per-Monitor-V2</code>-DPI-Skalierung und nativer dunkler Titelleiste (<code>DWMWA_USE_IMMERSIVE_DARK_MODE</code>) ohne GPU-Animationsoverhead.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Funktionen: 2-spaltige technische Spezifikation -->
+    <section id="features" class="section">
+      <div class="wrap">
+        <div class="section-bar">
+          <h2 data-i18n="feat_title">Technische Spezifikation</h2>
+          <span class="mono muted" data-i18n="feat_sub">Kompatibel mit LCD, Mini-LED, OLED Â· SDR &amp; HDR</span>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-head">
+              <span class="spec-tag mono">Hz</span>
+              <span class="spec-api mono">ChangeDisplaySettingsEx</span>
+            </div>
+            <h3 data-i18n="f1_t">Bildwiederholfrequenz ohne AuflÃ¶sungswechsel</h3>
+            <p data-i18n="f1_d">Liest alle vom Grafiktreiber gemeldeten Modi via <code>EnumDisplaySettingsExW</code> aus und wechselt ausschlieÃŸlich <code>dmDisplayFrequency</code>.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-head">
+              <span class="spec-tag mono">HDR</span>
+              <span class="spec-api mono">DisplayConfig API</span>
+            </div>
+            <h3 data-i18n="f2_t">Natives HDR &amp; Entertainment-Profil</h3>
+            <p data-i18n="f2_d">Steuert <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> pro Modus. Das Entertainment-Profil aktiviert HDR bei 60 Hz mit Power Saver und 70 % CPU-Limit fÃ¼r Videostreaming.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-head">
+              <span class="spec-tag mono">CPU</span>
+              <span class="spec-api mono">PERFBOOSTMODE Â· PROCTHROTTLEMAX</span>
+            </div>
+            <h3 data-i18n="f3_t">Turbo-Boost &amp; Prozessorlimit</h3>
+            <p data-i18n="f3_d">Deaktiviert optional CPU-Turbo-Boost und begrenzt den maximalen Prozessorzustand (<code>50 %â€“100 %</code>) Ã¼ber <code>powercfg</code> fÃ¼r ruhigen LÃ¼fterbetrieb und geringere Leistungsaufnahme.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-head">
+              <span class="spec-tag mono">AC/DC</span>
+              <span class="spec-api mono">WM_POWERBROADCAST</span>
+            </div>
+            <h3 data-i18n="f4_t">Getrennte Stromregeln (standardmÃ¤ÃŸig aus)</h3>
+            <p data-i18n="f4_d">UnabhÃ¤ngige Zielmodi beim Ausstecken (DC) und Einstecken (AC). StandardmÃ¤ÃŸig deaktiviert, damit Windows-Energieoptionen nicht ungefragt Ã¼berschrieben werden.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-head">
+              <span class="spec-tag mono">JSON</span>
+              <span class="spec-api mono">%LocalAppData%\PowerOptimisation</span>
+            </div>
+            <h3 data-i18n="f5_t">Profile, Export/Import &amp; optionale Helligkeit</h3>
+            <p data-i18n="f5_d">Alle Parameter pro Modus konfigurierbar inkl. Transparenz und optionaler WMI-Helligkeit (Standard: unverÃ¤ndert fÃ¼r Umgebungslichtsensoren). Profile lassen sich als JSON exportieren und importieren.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-head">
+              <span class="spec-tag mono">Scanner</span>
+              <span class="spec-api mono">rollback-services.ps1</span>
+            </div>
+            <h3 data-i18n="f6_t">Dienst-Scanner mit Backup &amp; Defender-Schutz</h3>
+            <p data-i18n="f6_d">PrÃ¼ft auf verzichtbare OEM-Telemetrie- und Updater-Dienste und erstellt vor Ã„nderungen ein JSON-Backup samt PowerShell-Rollback. Microsoft Defender und Windows Security sind fest ausgeschlossen.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Rust Efficiency Benchmark Section -->
-    <section id="rust" class="section container">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="rust_eyebrow">ENGINEERED IN NATIVE RUST</span>
-        <h2 data-i18n="rust_title">A battery utility shouldn't drain your battery.</h2>
-        <p class="section-sub" data-i18n="rust_sub">
-          Most OEM power suites and tray utilities bundle Electron, Chromium, or heavy background services that wake your CPU every second. PowerOpt is written from scratch in pure Rust directly against Win32 APIs — compiled with LTO and a statically linked C runtime.
-        </p>
-      </div>
-
-      <div class="bench-grid">
-        <div class="card bench-card reveal">
-          <div class="bench-header">
-            <span data-i18n="bench_ram_title">Idle System Tray Memory (RAM)</span>
-            <span class="bench-tag">K32EmptyWorkingSet</span>
-          </div>
-          <div class="bar-group">
-            <div class="bar-label">
-              <span><strong>PowerOpt (Native Rust)</strong></span>
-              <span class="accent-text">~2–5 MB</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill bar-accent" data-width="4%"></div></div>
-          </div>
-          <div class="bar-group">
-            <div class="bar-label">
-              <span class="muted" data-i18n="bench_dotnet">Typical .NET / WPF Utility</span>
-              <span class="muted">~35–70 MB</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill bar-muted" data-width="32%"></div></div>
-          </div>
-          <div class="bar-group">
-            <div class="bar-label">
-              <span class="muted" data-i18n="bench_electron">Typical OEM Suite / Electron App</span>
-              <span class="muted">~180–350 MB</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill bar-muted" data-width="100%"></div></div>
-          </div>
+    <!-- Download & Verifikation -->
+    <section id="download" class="section">
+      <div class="wrap">
+        <div class="section-bar">
+          <h2 data-i18n="dl_title">Download &amp; Verifikation</h2>
+          <span class="mono muted">Release v2.1.0 Â· GitHub Actions CI</span>
         </div>
 
-        <div class="card bench-card reveal" data-delay="100">
-          <div class="bench-header">
-            <span data-i18n="bench_size_title">Binary Footprint &amp; Runtime Dependencies</span>
-            <span class="bench-tag">+crt-static</span>
+        <div class="dl-layout">
+          <div class="dl-table-wrap">
+            <table class="dl-table">
+              <thead>
+                <tr>
+                  <th data-i18n="dl_th_arch">Architektur</th>
+                  <th data-i18n="dl_th_type">Paket</th>
+                  <th data-i18n="dl_th_file">Datei</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono"><strong>Windows 11 x64</strong><br/><span class="muted">Intel / AMD</span></td>
+                  <td data-i18n="dl_pkg_inst">Installer (Inno Setup)</td>
+                  <td class="mono muted">PowerOpt-Setup-v2.1.0-win-x64.exe</td>
+                  <td class="dl-col-action">
+                    <a class="btn btn-primary btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest/download/PowerOpt-Setup-v2.1.0-win-x64.exe" target="_blank" rel="noopener noreferrer">Download</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>Windows 11 ARM64</strong><br/><span class="muted">Snapdragon / ARM</span></td>
+                  <td data-i18n="dl_pkg_inst">Installer (Inno Setup)</td>
+                  <td class="mono muted">PowerOpt-Setup-v2.1.0-win-arm64.exe</td>
+                  <td class="dl-col-action">
+                    <a class="btn btn-primary btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest/download/PowerOpt-Setup-v2.1.0-win-arm64.exe" target="_blank" rel="noopener noreferrer">Download</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mono">x64 / ARM64</td>
+                  <td data-i18n="dl_pkg_port">Portable ZIP</td>
+                  <td class="mono muted">PowerOpt-v2.1.0-portable-win-*.zip</td>
+                  <td class="dl-col-action">
+                    <a class="btn btn-ghost btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest" target="_blank" rel="noopener noreferrer">Releases â†—</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="mono">SHA-256</td>
+                  <td data-i18n="dl_pkg_hash">PrÃ¼fsummen</td>
+                  <td class="mono muted">SHA256SUMS.txt</td>
+                  <td class="dl-col-action">
+                    <a class="btn btn-ghost btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256 â†—</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <ul class="tech-list">
-            <li>
-              <span class="check">✓</span>
-              <div>
-                <strong data-i18n="tech_1_t">Zero Runtime Requirements</strong>
-                <p data-i18n="tech_1_d">No .NET, no WebView2, no VC++ Redistributable. Runs out of the box on any clean Windows 11 x64 or ARM64 installation.</p>
-              </div>
-            </li>
-            <li>
-              <span class="check">✓</span>
-              <div>
-                <strong data-i18n="tech_2_t">Zero Background Services &amp; Zero Polling</strong>
-                <p data-i18n="tech_2_d">Pure Win32 message loop reacting strictly to OS events (WM_POWERBROADCAST). Zero timer wakeups during sleep or battery use.</p>
-              </div>
-            </li>
-            <li>
-              <span class="check">✓</span>
-              <div>
-                <strong data-i18n="tech_3_t">Instant Startup (&lt; 30 ms)</strong>
-                <p data-i18n="tech_3_d">Double-buffered GDI rendering with Per-Monitor V2 DPI scaling and pure #000000 OLED black surfaces.</p>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
 
-    <!-- Features Section -->
-    <section id="features" class="section container">
-      <div class="section-head reveal">
-        <span class="eyebrow" data-i18n="feat_eyebrow">BUILT FOR EVERY WINDOWS 11 DEVICE</span>
-        <h2 data-i18n="feat_title">LCD, Mini-LED, OLED, SDR or HDR — tailored to your workflow.</h2>
-      </div>
-
-      <div class="feat-grid">
-        <article class="card feat-card reveal">
-          <div class="feat-icon">Hz</div>
-          <h3 data-i18n="f1_t">Instant Refresh Rate Control</h3>
-          <p data-i18n="f1_d">Auto-detects every refresh rate supported by your display and switches seamlessly via ChangeDisplaySettingsEx without altering resolution.</p>
-        </article>
-
-        <article class="card feat-card reveal" data-delay="60">
-          <div class="feat-icon">HDR</div>
-          <h3 data-i18n="f2_t">Native HDR &amp; Entertainment Mode</h3>
-          <p data-i18n="f2_d">Toggle Windows HDR per mode via DisplayConfig API. The dedicated Entertainment mode enables HDR at 60 Hz for Netflix &amp; Disney+ while throttling CPU power.</p>
-        </article>
-
-        <article class="card feat-card reveal" data-delay="120">
-          <div class="feat-icon">CPU</div>
-          <h3 data-i18n="f3_t">CPU Boost &amp; Max State Cap</h3>
-          <p data-i18n="f3_d">Disable CPU Turbo Boost (PERFBOOSTMODE) and cap maximum processor state (50%–100%) for whisper-quiet fans and hours of extra battery life.</p>
-        </article>
-
-        <article class="card feat-card reveal">
-          <div class="feat-icon">⚡</div>
-          <h3 data-i18n="f4_t">Conflict-Free AC/DC Rules</h3>
-          <p data-i18n="f4_d">Configure independent modes for unplugging (DC) and plugging in (AC). Off by default so Windows defaults remain untouched unless you choose otherwise.</p>
-        </article>
-
-        <article class="card feat-card reveal" data-delay="60">
-          <div class="feat-icon">JSON</div>
-          <h3 data-i18n="f5_t">Custom Profiles &amp; Export/Import</h3>
-          <p data-i18n="f5_d">Fine-tune Hz, HDR, Power Plan, Battery Saver, CPU Boost, Max CPU, Transparency &amp; optional Brightness per mode — save, duplicate, or share as JSON.</p>
-        </article>
-
-        <article class="card feat-card reveal" data-delay="120">
-          <div class="feat-icon">🛡</div>
-          <h3 data-i18n="f6_t">Defender-Safe System Scanner</h3>
-          <p data-i18n="f6_d">Optional scan for dispensable OEM telemetry &amp; updater services with automatic JSON backup and PowerShell rollback. Microsoft Defender is strictly protected.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Download Section -->
-    <section id="download" class="section container">
-      <div class="download-box reveal">
-        <div class="download-head">
-          <span class="eyebrow" data-i18n="dl_eyebrow">FREE DOWNLOAD · WINDOWS 11</span>
-          <h2 data-i18n="dl_title">Install everything you need in 5 seconds.</h2>
-          <p class="section-sub" data-i18n="dl_sub">
-            Choose the native installer for your CPU architecture. Installs cleanly to C:\Program Files\PowerOpt with Start Menu entry, optional silent tray autostart, and full Windows uninstaller — zero extra downloads required.
-          </p>
-        </div>
-
-        <div class="dl-grid">
-          <a class="dl-card" href="https://github.com/swissdev-ch/power-opt/releases/latest/download/PowerOpt-Setup-v2.1.0-win-x64.exe" target="_blank" rel="noopener noreferrer">
-            <div class="dl-top">
-              <span class="dl-arch">Windows x64</span>
-              <span class="dl-badge" data-i18n="dl_x64_badge">Intel &amp; AMD</span>
+          <aside class="dl-notes">
+            <div class="note-block">
+              <div class="note-title mono" data-i18n="note_inst_t">INSTALLATIONSZIEL</div>
+              <p data-i18n="note_inst_d">Installiert nach <code>C:\Program Files\PowerOpt</code> inklusive StartmenÃ¼-Eintrag, optionalem <code>--minimized</code>-Autostart und Deinstaller. Keine zusÃ¤tzlichen Runtimes erforderlich.</p>
             </div>
-            <div class="dl-file">PowerOpt-Setup-v2.1.0-win-x64.exe</div>
-            <div class="dl-action">
-              <span data-i18n="dl_btn_x64">Download x64 Installer</span>
-              <span>→</span>
-            </div>
-          </a>
 
-          <a class="dl-card" href="https://github.com/swissdev-ch/power-opt/releases/latest/download/PowerOpt-Setup-v2.1.0-win-arm64.exe" target="_blank" rel="noopener noreferrer">
-            <div class="dl-top">
-              <span class="dl-arch">Windows ARM64</span>
-              <span class="dl-badge" data-i18n="dl_arm_badge">Snapdragon / ARM</span>
+            <div class="note-block">
+              <div class="note-title mono" data-i18n="note_ss_t">SMARTSCREEN-HINWEIS</div>
+              <p data-i18n="note_ss_d">Die Binaries werden Ã¼ber <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> gebaut, sind aber nicht kommerziell signiert. Bei einer SmartScreen-Meldung: <strong>Weitere Informationen â†’ Trotzdem ausfÃ¼hren</strong>, Hash gegen <code>SHA256SUMS.txt</code> prÃ¼fen oder lokal per <code>cargo build --release</code> bauen.</p>
             </div>
-            <div class="dl-file">PowerOpt-Setup-v2.1.0-win-arm64.exe</div>
-            <div class="dl-action">
-              <span data-i18n="dl_btn_arm">Download ARM64 Installer</span>
-              <span>→</span>
+
+            <div class="note-block">
+              <div class="note-title mono" data-i18n="note_src_t">QUELLCODE &amp; FEEDBACK</div>
+              <p data-i18n="note_src_d">Source-Code, Releases und Issues auf <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a> (ein Star hilft beim Auffinden des Projekts).</p>
             </div>
-          </a>
-        </div>
-
-        <div class="dl-meta">
-          <a href="https://github.com/swissdev-ch/power-opt/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="dl_all_releases">
-            All releases, portable ZIPs &amp; SHA256SUMS.txt on GitHub →
-          </a>
-          <p class="smartscreen-note" data-i18n="dl_smartscreen">
-            Built transparently via GitHub Actions. Because the binary is unsigned, Windows SmartScreen may ask on first run: click <strong>More info → Run anyway</strong> or inspect the source code on GitHub.
-          </p>
-        </div>
-
-        <!-- GitHub Star Callout -->
-        <div class="star-banner">
-          <div class="star-banner-text">
-            <strong data-i18n="star_title">Enjoying PowerOpt?</strong>
-            <span data-i18n="star_desc">Leave a ★ Star on GitHub — it's free and helps others discover a lightweight alternative to bloated OEM suites.</span>
-          </div>
-          <a class="btn btn-star" href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">
-            ★ <span data-i18n="star_cta">Give a Star on GitHub</span>
-          </a>
+          </aside>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer with Legal Links -->
-  <footer class="footer container">
-    <div class="footer-left">
-      <span class="footer-brand">PowerOpt</span>
-      <span class="muted">· © 2026 SwissDev</span>
-      <span class="muted">· <span data-i18n="footer_built">Built in Rust with Google Antigravity</span></span>
-    </div>
-    <div class="footer-links">
-      <button type="button" class="link-btn" data-modal="impressum" data-i18n="legal_imprint">Legal Notice</button>
-      <button type="button" class="link-btn" data-modal="privacy" data-i18n="legal_privacy">Privacy Policy</button>
-      <button type="button" class="link-btn" data-modal="license" data-i18n="legal_license">License</button>
-      <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="mono muted">PowerOpt Â· SwissDev</div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" data-modal="impressum" data-i18n="legal_imprint">Impressum</button>
+        <button type="button" class="link-btn" data-modal="privacy" data-i18n="legal_privacy">Datenschutz</button>
+        <button type="button" class="link-btn" data-modal="license" data-i18n="legal_license">Lizenz</button>
+        <a class="mono" href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>
+      </div>
     </div>
   </footer>
 
-  <!-- Legal / Privacy / License Modal -->
+  <!-- Modal fÃ¼r Impressum / Datenschutz / Lizenz -->
   <div id="legalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal-panel">
+    <div class="modal-box">
       <div class="modal-head">
-        <h3 id="modalTitle">Legal Notice</h3>
-        <button type="button" id="modalClose" class="modal-close" aria-label="Close">✕</button>
+        <h3 id="modalTitle">Impressum</h3>
+        <button type="button" id="modalClose" class="modal-close" aria-label="SchlieÃŸen">âœ•</button>
       </div>
       <div id="modalBody" class="modal-body"></div>
     </div>
