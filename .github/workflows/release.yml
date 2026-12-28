@@ -1,4 +1,4 @@
-name: Release Build (Rust + Inno Setup)
+name: Release Build (Rust x64 + ARM64 + Inno Setup)
 
 on:
   push:
@@ -16,19 +16,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Rust stable toolchain
+      - name: Install Rust stable toolchain (x64 + ARM64)
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc
+          targets: x86_64-pc-windows-msvc,aarch64-pc-windows-msvc
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: poweropt-rs
 
-      - name: Build native Rust release binary
+      - name: Ensure MSVC ARM64 cross-compilation tools are installed
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          $arm64Linker = Get-ChildItem "$vsPath\VC\Tools\MSVC\*\bin\Hostx64\arm64\link.exe" -ErrorAction SilentlyContinue
+          if (-not $arm64Linker) {
+            Write-Host "Installing Visual Studio ARM64 C++ build tools..."
+            & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe" modify `
+              --installPath "$vsPath" `
+              --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 `
+              --quiet --norestart --wait
+          } else {
+            Write-Host "MSVC ARM64 tools already present: $($arm64Linker.FullName)"
+          }
+
+      - name: Build native Rust x64 release binary (static CRT)
         working-directory: poweropt-rs
-        run: cargo build --release --locked
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
+
+      - name: Build native Rust ARM64 release binary (static CRT)
+        working-directory: poweropt-rs
+        run: cargo build --release --locked --target aarch64-pc-windows-msvc
 
       - name: Extract version from tag or Cargo.toml
         id: meta
@@ -37,32 +57,38 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq "tag") {
             $ver = $env:GITHUB_REF_NAME.TrimStart('v')
           } else {
-            $ver = "2.0.0"
+            $ver = "2.1.0"
           }
           echo "version=$ver" >> $env:GITHUB_OUTPUT
 
-      - name: Build Inno Setup installer
+      - name: Build Inno Setup installers (x64 + ARM64)
         shell: pwsh
         run: |
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
             choco install innosetup -y --no-progress
           }
-          & $iscc "/DMyAppVersion=${{ steps.meta.outputs.version }}" "installer\PowerOpt.iss"
+          $ver = "${{ steps.meta.outputs.version }}"
+          & $iscc "/DMyAppVersion=$ver" "/DMyArch=x64" "/DMyExeSource=..\poweropt-rs\target\x86_64-pc-windows-msvc\release\PowerOpt.exe" "installer\PowerOpt.iss"
+          & $iscc "/DMyAppVersion=$ver" "/DMyArch=arm64" "/DMyExeSource=..\poweropt-rs\target\aarch64-pc-windows-msvc\release\PowerOpt.exe" "installer\PowerOpt.iss"
 
-      - name: Package portable ZIP and generate SHA256SUMS
+      - name: Package portable ZIPs and generate SHA256SUMS
         shell: pwsh
         run: |
           $ver = "${{ steps.meta.outputs.version }}"
           New-Item -ItemType Directory -Force release-assets | Out-Null
-          $portableStage = "release-assets\portable"
-          New-Item -ItemType Directory -Force $portableStage | Out-Null
-          Copy-Item "poweropt-rs\target\release\PowerOpt.exe", "LICENSE", "README.md" $portableStage
-          $zipPath = "release-assets\PowerOpt-v$ver-portable-win-x64.zip"
-          Compress-Archive -Path "$portableStage\*" -DestinationPath $zipPath -Force
-          Remove-Item -Recurse -Force $portableStage
 
-          Copy-Item "Build\Installer\PowerOpt-Setup-v$ver-win-x64.exe" "release-assets\"
+          foreach ($pair in @(
+            @{ Arch = "x64";   Target = "x86_64-pc-windows-msvc" },
+            @{ Arch = "arm64"; Target = "aarch64-pc-windows-msvc" }
+          )) {
+            $stage = "release-assets\portable-$($pair.Arch)"
+            New-Item -ItemType Directory -Force $stage | Out-Null
+            Copy-Item "poweropt-rs\target\$($pair.Target)\release\PowerOpt.exe", "LICENSE", "README.md" $stage
+            Compress-Archive -Path "$stage\*" -DestinationPath "release-assets\PowerOpt-v$ver-portable-win-$($pair.Arch).zip" -Force
+            Remove-Item -Recurse -Force $stage
+            Copy-Item "Build\Installer\PowerOpt-Setup-v$ver-win-$($pair.Arch).exe" "release-assets\"
+          }
 
           $assets = Get-ChildItem "release-assets\*" -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" }
           $lines = foreach ($f in $assets) {
@@ -70,7 +96,6 @@ jobs:
             "$h  $($f.Name)"
           }
           $lines | Out-File -FilePath "release-assets\SHA256SUMS.txt" -Encoding ASCII
-
           Get-ChildItem "release-assets"
 
       - name: Publish GitHub Release
@@ -79,6 +104,8 @@ jobs:
         with:
           files: |
             release-assets/PowerOpt-Setup-v${{ steps.meta.outputs.version }}-win-x64.exe
+            release-assets/PowerOpt-Setup-v${{ steps.meta.outputs.version }}-win-arm64.exe
             release-assets/PowerOpt-v${{ steps.meta.outputs.version }}-portable-win-x64.zip
+            release-assets/PowerOpt-v${{ steps.meta.outputs.version }}-portable-win-arm64.zip
             release-assets/SHA256SUMS.txt
           generate_release_notes: true
