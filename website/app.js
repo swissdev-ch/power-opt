@@ -1,230 +1,263 @@
-﻿(() => {
+(() => {
   const I18N = {
-    de: {
-      nav_features: "Funktionen",
-      nav_benchmarks: "Benchmarks",
-      nav_download: "Download",
-      nav_docs: "Docs",
-      hero_title: "Power & Display Utility für Windows 11",
-      hero_desc:
-        "Schaltet Bildwiederholfrequenz, HDR, Windows-Energieplan, CPU-Turbo-Boost, Prozessorlimit und Battery Saver direkt über native Win32-APIs. Kompiliert in Rust als einzelne <code>~470 KB</code>-Binary mit <code>~2–5 MB</code> RAM im Tray und <code>0 %</code> Idle-Last.",
-      hero_dl: "Download v2.1.0",
-      hero_gh: "GitHub-Repository ↗",
-      hero_foot_prefix: "Installer für",
-      hero_foot_zip: "Portable ZIP & SHA256SUMS.txt",
-      sim_off: "Windows steuert Energieplan und Display selbstständig",
-      sim_caption: "Interaktive Vorschau — Modi anklickbar",
-      bench_title: "Ressourcenverbrauch & Architektur",
-      bench_sub: "Messwerte im Leerlauf (Windows 11, System-Tray)",
-      th_impl: "Implementierung",
-      th_ram: "Tray-RAM (Working Set)",
-      th_size: "Binary-Größe",
-      th_deps: "Runtime-Abhängigkeiten",
-      th_poll: "Polling / Timer",
-      td_deps_rust: "Keine (+crt-static)",
-      td_poll_rust: "0 (Event-basiert)",
-      td_poll_mid: "Oft DispatcherTimer",
-      td_poll_high: "Dauerhafte Dienste & Telemetrie",
-      g1: "Kein Polling, kein Hintergrunddienst: reine Win32-Nachrichtenschleife mit <code>WM_POWERBROADCAST</code> für Stromwechsel und <code>K32EmptyWorkingSet</code> beim Minimieren ins Tray.",
-      g2: "Kompiliert mit LTO und statisch gelinkter C-Runtime (<code>+crt-static</code>). Benötigt weder .NET noch WebView2 oder Visual C++ Redistributable.",
-      g3: "Doppelt gepuffertes GDI-Rendering mit <code>Per-Monitor-V2</code>-DPI-Skalierung und nativer dunkler Titelleiste (<code>DWMWA_USE_IMMERSIVE_DARK_MODE</code>) ohne GPU-Animationsoverhead.",
-      feat_title: "Technische Spezifikation",
-      feat_sub: "Kompatibel mit LCD, Mini-LED, OLED · SDR & HDR",
-      f1_t: "Bildwiederholfrequenz ohne Auflösungswechsel",
-      f1_d: "Liest alle vom Grafiktreiber gemeldeten Modi via <code>EnumDisplaySettingsExW</code> aus und wechselt ausschließlich <code>dmDisplayFrequency</code>.",
-      f2_t: "Natives HDR & Entertainment-Profil",
-      f2_d: "Steuert <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> pro Modus. Das Entertainment-Profil aktiviert HDR bei 60 Hz mit Power Saver und 70 % CPU-Limit für Videostreaming.",
-      f3_t: "Turbo-Boost & Prozessorlimit",
-      f3_d: "Deaktiviert optional CPU-Turbo-Boost und begrenzt den maximalen Prozessorzustand (<code>50 %–100 %</code>) über <code>powercfg</code> für ruhigen Lüfterbetrieb und geringere Leistungsaufnahme.",
-      f4_t: "Getrennte Stromregeln (standardmäßig aus)",
-      f4_d: "Unabhängige Zielmodi beim Ausstecken (DC) und Einstecken (AC). Standardmäßig deaktiviert, damit Windows-Energieoptionen nicht ungefragt überschrieben werden.",
-      f5_t: "Profile, Export/Import & optionale Helligkeit",
-      f5_d: "Alle Parameter pro Modus konfigurierbar inkl. Transparenz und optionaler WMI-Helligkeit (Standard: unverändert für Umgebungslichtsensoren). Profile lassen sich als JSON exportieren und importieren.",
-      f6_t: "Dienst-Scanner mit Backup & Defender-Schutz",
-      f6_d: "Prüft auf verzichtbare OEM-Telemetrie- und Updater-Dienste und erstellt vor Änderungen ein JSON-Backup samt PowerShell-Rollback. Microsoft Defender und Windows Security sind fest ausgeschlossen.",
-      dl_title: "Download & Verifikation",
-      dl_th_arch: "Architektur",
-      dl_th_type: "Paket",
-      dl_th_file: "Datei",
-      dl_pkg_inst: "Installer (Inno Setup)",
-      dl_pkg_port: "Portable ZIP",
-      dl_pkg_hash: "Prüfsummen",
-      note_inst_t: "INSTALLATIONSZIEL",
-      note_inst_d: "Installiert nach <code>C:\\Program Files\\PowerOpt</code> inklusive Startmenü-Eintrag, optionalem <code>--minimized</code>-Autostart und Deinstaller. Keine zusätzlichen Runtimes erforderlich.",
-      note_ss_t: "SMARTSCREEN-HINWEIS",
-      note_ss_d:
-        'Die Binaries werden über <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> gebaut, sind aber nicht kommerziell signiert. Bei einer SmartScreen-Meldung: <strong>Weitere Informationen → Trotzdem ausführen</strong>, Hash gegen <code>SHA256SUMS.txt</code> prüfen oder lokal per <code>cargo build --release</code> bauen.',
-      note_src_t: "QUELLCODE & FEEDBACK",
-      note_src_d:
-        'Source-Code, Releases und Issues auf <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a> (ein Star hilft beim Auffinden des Projekts).',
-      legal_imprint: "Impressum",
-      legal_privacy: "Datenschutz",
-      legal_license: "Lizenz",
-    },
     en: {
       nav_features: "Features",
-      nav_benchmarks: "Benchmarks",
+      nav_rust: "Efficiency",
       nav_download: "Download",
-      nav_docs: "Docs",
-      hero_title: "Power & Display Utility for Windows 11",
-      hero_desc:
-        "Switches refresh rate, HDR, Windows power plan, CPU Turbo Boost, max processor state, and Battery Saver via native Win32 APIs. Compiled in Rust as a single <code>~470 KB</code> binary using <code>~2–5 MB</code> tray RAM and <code>0%</code> idle CPU.",
-      hero_dl: "Download v2.1.0",
-      hero_gh: "GitHub Repository ↗",
-      hero_foot_prefix: "Installers for",
-      hero_foot_zip: "Portable ZIP & SHA256SUMS.txt",
-      sim_off: "Let Windows manage power plan and display settings",
-      sim_caption: "Interactive preview — click any mode",
-      bench_title: "Resource Footprint & Architecture",
-      bench_sub: "Idle measurements (Windows 11, system tray)",
-      th_impl: "Implementation",
-      th_ram: "Tray RAM (Working Set)",
-      th_size: "Binary Size",
-      th_deps: "Runtime Dependencies",
-      th_poll: "Polling / Timers",
-      td_deps_rust: "None (+crt-static)",
-      td_poll_rust: "0 (Event-driven)",
-      td_poll_mid: "Often DispatcherTimer",
-      td_poll_high: "Background services & telemetry",
-      g1: "No polling, no background service: pure Win32 message loop handling <code>WM_POWERBROADCAST</code> power events and calling <code>K32EmptyWorkingSet</code> when minimized to tray.",
-      g2: "Compiled with LTO and statically linked C runtime (<code>+crt-static</code>). Requires no .NET, no WebView2, and no Visual C++ Redistributable.",
-      g3: "Double-buffered GDI rendering with <code>Per-Monitor-V2</code> DPI scaling and native dark title bar (<code>DWMWA_USE_IMMERSIVE_DARK_MODE</code>) with zero GPU animation overhead.",
-      feat_title: "Technical Specification",
-      feat_sub: "Compatible with LCD, Mini-LED, OLED · SDR & HDR",
-      f1_t: "Refresh Rate Without Resolution Change",
-      f1_d: "Enumerates all driver-reported modes via <code>EnumDisplaySettingsExW</code> and modifies only <code>dmDisplayFrequency</code>.",
-      f2_t: "Native HDR & Entertainment Profile",
-      f2_d: "Controls <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> per mode. Entertainment mode enables HDR at 60 Hz with Power Saver and a 70% CPU cap for video streaming.",
-      f3_t: "Turbo Boost & Max Processor State",
-      f3_d: "Optionally disables CPU Turbo Boost and caps maximum processor state (<code>50%–100%</code>) via <code>powercfg</code> for quiet fans and lower power draw.",
-      f4_t: "Separate AC/DC Rules (Off by Default)",
-      f4_d: "Independent target modes on unplug (DC) and plug-in (AC). Disabled by default so Windows power settings are never overridden unexpectedly.",
-      f5_t: "Profiles, Export/Import & Optional Brightness",
-      f5_d: "Every parameter is configurable per mode, including transparency and optional WMI brightness (defaults to unchanged to preserve ambient light sensors). Export and import profiles as JSON.",
-      f6_t: "Service Scanner with Backup & Defender Guard",
-      f6_d: "Scans dispensable OEM telemetry and updater services, creating a JSON backup and PowerShell rollback before changes. Microsoft Defender and Windows Security are strictly excluded.",
-      dl_title: "Download & Verification",
-      dl_th_arch: "Architecture",
-      dl_th_type: "Package",
-      dl_th_file: "File",
-      dl_pkg_inst: "Installer (Inno Setup)",
-      dl_pkg_port: "Portable ZIP",
-      dl_pkg_hash: "Checksums",
-      note_inst_t: "INSTALL PATH",
-      note_inst_d: "Installs to <code>C:\\Program Files\\PowerOpt</code> with Start Menu entry, optional <code>--minimized</code> autostart, and standard uninstaller. No extra runtimes required.",
-      note_ss_t: "SMARTSCREEN NOTE",
-      note_ss_d:
-        'Binaries are built via <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> but are not commercially signed. On a SmartScreen prompt: click <strong>More info → Run anyway</strong>, verify against <code>SHA256SUMS.txt</code>, or build locally with <code>cargo build --release</code>.',
-      note_src_t: "SOURCE & FEEDBACK",
-      note_src_d:
-        'Source code, releases, and issues at <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a> (starring helps others find the project).',
+      nav_star: "Star on GitHub",
+      hero_pill: "Native Rust + Win32 · Zero Dependencies · Windows 11 x64 & ARM64",
+      hero_title: "Full control over your Windows 11 power & display. Zero bloat.",
+      hero_sub:
+        "Switch refresh rate, HDR, power plans, CPU Turbo Boost, max CPU state, and Battery Saver in a single click — engineered purely in Rust for ~470 KB size, ~2–5 MB RAM, and 0% idle CPU.",
+      hero_btn_download: "Download Installer",
+      hero_btn_github: "View on GitHub",
+      stat_size: "Standalone Native EXE",
+      stat_ram: "Idle Tray RAM",
+      stat_cpu: "Idle CPU · Zero Timers",
+      stat_deps: "Runtime Dependencies",
+      sim_hint: "Interactive preview — click any mode below:",
+      sim_off_sub: "Let Windows manage power and display settings",
+      rust_eyebrow: "ENGINEERED IN NATIVE RUST",
+      rust_title: "A battery utility shouldn't drain your battery.",
+      rust_sub:
+        "Most OEM power suites and tray utilities bundle Electron, Chromium, or heavy background services that wake your CPU every second. PowerOpt is written from scratch in pure Rust directly against Win32 APIs — compiled with LTO and a statically linked C runtime.",
+      bench_ram_title: "Idle System Tray Memory (RAM)",
+      bench_dotnet: "Typical .NET / WPF Utility",
+      bench_electron: "Typical OEM Suite / Electron App",
+      bench_size_title: "Binary Footprint & Runtime Dependencies",
+      tech_1_t: "Zero Runtime Requirements",
+      tech_1_d:
+        "No .NET, no WebView2, no VC++ Redistributable. Runs out of the box on any clean Windows 11 x64 or ARM64 installation.",
+      tech_2_t: "Zero Background Services & Zero Polling",
+      tech_2_d:
+        "Pure Win32 message loop reacting strictly to OS events (WM_POWERBROADCAST). Zero timer wakeups during sleep or battery use.",
+      tech_3_t: "Instant Startup (< 30 ms)",
+      tech_3_d:
+        "Double-buffered GDI rendering with Per-Monitor V2 DPI scaling and pure #000000 OLED black surfaces.",
+      feat_eyebrow: "BUILT FOR EVERY WINDOWS 11 DEVICE",
+      feat_title: "LCD, Mini-LED, OLED, SDR or HDR — tailored to your workflow.",
+      f1_t: "Instant Refresh Rate Control",
+      f1_d: "Auto-detects every refresh rate supported by your display and switches seamlessly via ChangeDisplaySettingsEx without altering resolution.",
+      f2_t: "Native HDR & Entertainment Mode",
+      f2_d: "Toggle Windows HDR per mode via DisplayConfig API. The dedicated Entertainment mode enables HDR at 60 Hz for Netflix & Disney+ while throttling CPU power.",
+      f3_t: "CPU Boost & Max State Cap",
+      f3_d: "Disable CPU Turbo Boost (PERFBOOSTMODE) and cap maximum processor state (50%–100%) for whisper-quiet fans and hours of extra battery life.",
+      f4_t: "Conflict-Free AC/DC Rules",
+      f4_d: "Configure independent modes for unplugging (DC) and plugging in (AC). Off by default so Windows defaults remain untouched unless you choose otherwise.",
+      f5_t: "Custom Profiles & Export/Import",
+      f5_d: "Fine-tune Hz, HDR, Power Plan, Battery Saver, CPU Boost, Max CPU, Transparency & optional Brightness per mode — save, duplicate, or share as JSON.",
+      f6_t: "Defender-Safe System Scanner",
+      f6_d: "Optional scan for dispensable OEM telemetry & updater services with automatic JSON backup and PowerShell rollback. Microsoft Defender is strictly protected.",
+      dl_eyebrow: "FREE DOWNLOAD · WINDOWS 11",
+      dl_title: "Install everything you need in 5 seconds.",
+      dl_sub:
+        "Choose the native installer for your CPU architecture. Installs cleanly to C:\\Program Files\\PowerOpt with Start Menu entry, optional silent tray autostart, and full Windows uninstaller — zero extra downloads required.",
+      dl_x64_badge: "Intel & AMD",
+      dl_arm_badge: "Snapdragon / ARM",
+      dl_btn_x64: "Download x64 Installer",
+      dl_btn_arm: "Download ARM64 Installer",
+      dl_all_releases: "All releases, portable ZIPs & SHA256SUMS.txt on GitHub →",
+      dl_smartscreen:
+        "Built transparently via GitHub Actions. Because the binary is unsigned, Windows SmartScreen may ask on first run: click <strong>More info → Run anyway</strong> or inspect the source code on GitHub.",
+      star_title: "Enjoying PowerOpt?",
+      star_desc:
+        "Leave a ★ Star on GitHub — it's free and helps others discover a lightweight alternative to bloated OEM suites.",
+      star_cta: "Give a Star on GitHub",
+      footer_built: "Built in Rust with Google Antigravity",
       legal_imprint: "Legal Notice",
       legal_privacy: "Privacy Policy",
       legal_license: "License",
     },
+    de: {
+      nav_features: "Funktionen",
+      nav_rust: "Effizienz",
+      nav_download: "Download",
+      nav_star: "Star auf GitHub",
+      hero_pill: "Natives Rust + Win32 · 0 Abhängigkeiten · Windows 11 x64 & ARM64",
+      hero_title: "Volle Kontrolle über Energie & Display unter Windows 11. Ohne Ballast.",
+      hero_sub:
+        "Wechsle Bildwiederholfrequenz, HDR, Energieplan, CPU-Turbo-Boost, CPU-Limit und Stromsparmodus mit einem Klick — komplett in nativem Rust entwickelt: ~470 KB klein, ~2–5 MB RAM, 0 % Idle-CPU.",
+      hero_btn_download: "Installer herunterladen",
+      hero_btn_github: "Auf GitHub ansehen",
+      stat_size: "Eigenständige Native EXE",
+      stat_ram: "RAM im System-Tray",
+      stat_cpu: "Idle-CPU · Keine Timer",
+      stat_deps: "Runtime-Abhängigkeiten",
+      sim_hint: "Interaktive Vorschau — klicke einen Modus an:",
+      sim_off_sub: "Windows steuert Energieoptionen und Display selbstständig",
+      rust_eyebrow: "KOMPLETT IN NATIVEM RUST GESCHRIEBEN",
+      rust_title: "Ein Akku-Tool darf nicht selbst deinen Akku leersaugen.",
+      rust_sub:
+        "Typische Hersteller-Suites und Tray-Tools bringen Electron, Chromium oder dauerhaft laufende Hintergrunddienste mit. PowerOpt ist von Grund auf in reinem Rust direkt gegen die Win32-API programmiert — mit LTO und statisch eingebetteter C-Runtime.",
+      bench_ram_title: "RAM-Verbrauch im System-Tray (Leerlauf)",
+      bench_dotnet: "Typisches .NET / WPF-Tool",
+      bench_electron: "Typische OEM-Suite / Electron-App",
+      bench_size_title: "Dateigröße & Abhängigkeiten",
+      tech_1_t: "Null Voraussetzungen",
+      tech_1_d:
+        "Kein .NET, kein WebView2, keine VC++ Redistributable. Läuft sofort auf jedem frischen Windows 11 x64- oder ARM64-System.",
+      tech_2_t: "Keine Hintergrunddienste & kein Polling",
+      tech_2_d:
+        "Reine Win32-Nachrichtenschleife, die ausschließlich auf OS-Events (WM_POWERBROADCAST) reagiert. Null CPU-Wakeups im Leerlauf.",
+      tech_3_t: "Sofortstart (< 30 ms)",
+      tech_3_d:
+        "Doppelt gepuffertes GDI-Rendering mit Per-Monitor-V2-DPI-Skalierung und reinem #000000 OLED-Schwarz.",
+      feat_eyebrow: "FÜR ALLE WINDOWS-11-GERÄTE ENTWICKELT",
+      feat_title: "LCD, Mini-LED, OLED, SDR oder HDR — exakt auf dich abgestimmt.",
+      f1_t: "Sofortige Frequenz-Umschaltung",
+      f1_d: "Erkennt automatisch alle vom Display unterstützten Hz-Modi und schaltet sauber über ChangeDisplaySettingsEx um — ohne Auflösungswechsel.",
+      f2_t: "Natives HDR & Unterhaltungs-Modus",
+      f2_d: "Schalte Windows-HDR pro Modus über die DisplayConfig-API. Der Entertainment-Modus aktiviert HDR bei 60 Hz für Netflix & Disney+ und spart maximal CPU-Strom.",
+      f3_t: "CPU-Boost & Max-CPU-Limit",
+      f3_d: "Deaktiviere CPU-Turbo-Boost (PERFBOOSTMODE) und begrenze den maximalen Prozessorzustand (50 %–100 %) für lautlose Lüfter und spürbar mehr Akkulaufzeit.",
+      f4_t: "Konfliktfreie AC/DC-Auto-Regeln",
+      f4_d: "Getrennte Regeln fürs Ausstecken (Akku) und Einstecken (Netzstrom). Standardmäßig AUS, sodass Windows-Einstellungen unangetastet bleiben.",
+      f5_t: "Eigene Profile & JSON Export/Import",
+      f5_d: "Passe Hz, HDR, Energieplan, Battery Saver, CPU-Boost, Max-CPU, Transparenz & optionale Helligkeit pro Modus frei an — speichere, dupliziere oder exportiere als JSON.",
+      f6_t: "Defender-sicherer System-Scanner",
+      f6_d: "Optionaler Scan nach verzichtbaren OEM-Telemetrie- & Updater-Diensten inkl. automatischem JSON-Backup und PowerShell-Rollback. Microsoft Defender bleibt strikt geschützt.",
+      dl_eyebrow: "KOSTENLOSER DOWNLOAD · WINDOWS 11",
+      dl_title: "Installiert in 5 Sekunden alles, was du brauchst.",
+      dl_sub:
+        "Wähle den nativen Installer für deine CPU-Architektur. Installiert sauber nach C:\\Program Files\\PowerOpt mit Startmenü-Eintrag, optionalem Tray-Autostart und Windows-Deinstaller — ohne zusätzliche Downloads.",
+      dl_x64_badge: "Intel & AMD",
+      dl_arm_badge: "Snapdragon / ARM",
+      dl_btn_x64: "x64 Installer herunterladen",
+      dl_btn_arm: "ARM64 Installer herunterladen",
+      dl_all_releases: "Alle Releases, portable ZIPs & SHA256SUMS.txt auf GitHub →",
+      dl_smartscreen:
+        "Transparent über GitHub Actions kompiliert. Da die Datei nicht kommerziell signiert ist, fragt Windows SmartScreen beim ersten Start ggf. nach: <strong>Weitere Informationen → Trotzdem ausführen</strong> oder Quellcode auf GitHub prüfen.",
+      star_title: "Gefällt dir PowerOpt?",
+      star_desc:
+        "Gib dem Projekt gerne einen ★ Star auf GitHub — kostenlos und hilft anderen, eine extrem schlanke Alternative zu aufgeblähten OEM-Suites zu finden.",
+      star_cta: "Star auf GitHub geben",
+      footer_built: "In Rust entwickelt mit Google Antigravity",
+      legal_imprint: "Impressum",
+      legal_privacy: "Datenschutz",
+      legal_license: "Lizenz",
+    },
   };
 
-  const HTML_KEYS = new Set(["hero_desc", "g1", "g2", "g3", "f1_d", "f2_d", "f3_d", "f5_d", "note_inst_d", "note_ss_d", "note_src_d"]);
-
   const LEGAL = {
-    de: {
-      impressum: {
-        title: "Impressum",
-        html: `
-          <h4>Verantwortlich</h4>
-          <p><strong>SwissDev (PowerOpt)</strong><br/>Privates, nicht-kommerzielles Softwareprojekt · Schweiz</p>
-          <h4>Kontakt</h4>
-          <p>E-Mail: <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a><br/>
-          Repository: <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a></p>
-          <h4>Haftungsausschluss</h4>
-          <p>PowerOpt wird kostenlos und ohne Gewährleistung („AS IS“) bereitgestellt. Jegliche Haftung für Schäden aus der Nutzung dieser Website oder der Software wird im gesetzlich zulässigen Umfang ausgeschlossen.</p>
-        `,
-      },
-      privacy: {
-        title: "Datenschutz (CH-DSG / EU-DSGVO)",
-        html: `
-          <h4>Keine Cookies, kein Tracking</h4>
-          <p>Diese Website verwendet keine Cookies, kein Login, keine Analyse-Tools, kein Tracking und keine Drittanbieter-IP-Abfragen.</p>
-          <h4>Sprachauswahl</h4>
-          <p>Die Standardsprache ist Deutsch. Beim manuellen Umschalten auf EN/DE wird die Auswahl ausschließlich lokal in <code>localStorage</code> gespeichert und nicht übertragen.</p>
-          <h4>Hosting (Firebase Hosting)</h4>
-          <p>Diese statische Website wird über Firebase Hosting (Google Ireland Limited / Google LLC) ausgeliefert. Dabei können technisch notwendige Server-Zugriffslogs (IP-Adresse, Zeitstempel, URL, User-Agent) zur Auslieferung und Missbrauchsabwehr verarbeitet werden.</p>
-          <h4>Externe Links &amp; Kontakt</h4>
-          <p>Download- und Repository-Links führen zu GitHub (GitHub, Inc.). Kontaktanfragen an <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a> werden ausschließlich zur Beantwortung verwendet.</p>
-        `,
-      },
-      license: {
-        title: "PowerOpt Source-Available Personal License",
-        html: `
-          <h4>Erlaubt</h4>
-          <p>Quellcode einsehen, kompilieren und ausschließlich für den eigenen persönlichen Gebrauch verändern.</p>
-          <h4>Nicht erlaubt</h4>
-          <p>Ohne schriftliche Zustimmung (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>) keine Weiterverbreitung, Neuveröffentlichung (auch modifizierter Versionen) und keine kommerzielle Nutzung.</p>
-          <h4>Vollständiger Lizenztext</h4>
-          <p><a href="https://github.com/swissdev-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt/blob/main/LICENSE</a></p>
-        `,
-      },
-    },
     en: {
       impressum: {
-        title: "Legal Notice",
+        title: "Legal Notice (Impressum)",
         html: `
-          <h4>Operator</h4>
-          <p><strong>SwissDev (PowerOpt)</strong><br/>Private, non-commercial software project · Switzerland</p>
+          <h4>Project &amp; Operator</h4>
+          <p><strong>SwissDev (PowerOpt Project)</strong><br/>Private, non-commercial software project<br/>Switzerland</p>
           <h4>Contact</h4>
           <p>Email: <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a><br/>
           Repository: <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a></p>
-          <h4>Disclaimer</h4>
-          <p>PowerOpt is provided free of charge ("AS IS") without warranty. Liability for damages resulting from use of this website or software is excluded to the maximum extent permitted by law.</p>
+          <h4>Disclaimer &amp; Liability</h4>
+          <p>PowerOpt is provided free of charge as a private, non-commercial project ("AS IS") without any warranty. The author assumes no liability for damages resulting from the use of this website or software, except in cases of intent or gross negligence where mandatory law applies.</p>
+          <h4>External Links</h4>
+          <p>This website links to GitHub (GitHub, Inc.) for source code inspection and software downloads. We have no influence over the content or availability of external websites.</p>
         `,
       },
       privacy: {
         title: "Privacy Policy (CH-DSG / EU-GDPR)",
         html: `
-          <h4>No Cookies, No Tracking</h4>
-          <p>This website uses no cookies, no accounts, no analytics, no tracking, and no third-party IP geolocation services.</p>
-          <h4>Language Preference</h4>
-          <p>Manual language switching stores only your preference locally in browser <code>localStorage</code> and never transmits it.</p>
-          <h4>Hosting (Firebase Hosting)</h4>
-          <p>Hosted statically via Firebase Hosting (Google Ireland Limited / Google LLC). Standard technical access logs (IP address, timestamp, URL, user agent) may be processed temporarily for delivery and abuse prevention.</p>
-          <h4>External Links &amp; Contact</h4>
-          <p>Download and repository links point to GitHub (GitHub, Inc.). Emails sent to <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a> are used solely to respond to your inquiry.</p>
+          <h4>1. Privacy at a Glance</h4>
+          <p>This website does <strong>not</strong> use cookies, user accounts, analytics, tracking pixels, advertising, or third-party IP geolocation APIs.</p>
+          <h4>2. Local Language Preference</h4>
+          <p>Your display language (English or German) is detected 100% locally in your browser using <code>navigator.language</code> and your browser time zone. If you switch languages manually, your preference is stored solely in your browser's local storage (<code>localStorage</code>) and never transmitted to any server.</p>
+          <h4>3. Hosting (Firebase Hosting)</h4>
+          <p>This static website is hosted on Firebase Hosting (Google Ireland Limited / Google LLC). When you access this page, standard technical server logs (such as IP address, timestamp, requested URL, and user agent) may be processed temporarily by Google to deliver the content and protect against abuse (legitimate interest, Art. 6(1)(f) GDPR / Swiss FADP).</p>
+          <h4>4. External Downloads (GitHub)</h4>
+          <p>Clicking download or repository links navigates to GitHub. GitHub's own privacy policy applies there.</p>
+          <h4>5. Contact &amp; Rights</h4>
+          <p>If you contact us by email (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>), your message is used solely to respond to your inquiry. You have the right to request access, correction, or deletion of personal data stored about you under applicable Swiss (DSG) and EU (GDPR) data protection laws.</p>
         `,
       },
       license: {
         title: "PowerOpt Source-Available Personal License",
         html: `
-          <h4>Permitted</h4>
-          <p>View and inspect source code, compile, and modify strictly for your own private, personal use.</p>
-          <h4>Restricted</h4>
-          <p>Without prior written permission (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>), redistribution, republishing (including modified builds/forks), and commercial use are prohibited.</p>
-          <h4>Full License</h4>
-          <p><a href="https://github.com/swissdev-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt/blob/main/LICENSE</a></p>
+          <h4>Permitted Use</h4>
+          <p>You may view and inspect the source code, download and compile PowerOpt, and modify it <strong>strictly for your own private, personal use</strong>.</p>
+          <h4>Restrictions</h4>
+          <p>Without prior written permission (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>), you may <strong>not</strong> redistribute, republish, share modified builds or public forks containing modified code, mirror installers, or use PowerOpt commercially.</p>
+          <h4>Full License Text</h4>
+          <p>Read the complete license in the repository: <a href="https://github.com/swissdev-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt/blob/main/LICENSE</a></p>
+        `,
+      },
+    },
+    de: {
+      impressum: {
+        title: "Impressum & Rechtliche Hinweise",
+        html: `
+          <h4>Projekt &amp; Verantwortlichkeit</h4>
+          <p><strong>SwissDev (PowerOpt Projekt)</strong><br/>Privates, nicht-kommerzielles Softwareprojekt<br/>Schweiz</p>
+          <h4>Kontakt</h4>
+          <p>E-Mail: <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a><br/>
+          Repository: <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a></p>
+          <h4>Haftungsausschluss</h4>
+          <p>PowerOpt wird kostenlos im Rahmen eines privaten, nicht-kommerziellen Projekts („wie besehen“ / AS IS) ohne Gewährleistung bereitgestellt. Jegliche Haftung für Schäden aus der Nutzung dieser Website oder der Software wird im gesetzlich zulässigen Umfang ausgeschlossen.</p>
+          <h4>Externe Links</h4>
+          <p>Diese Website verlinkt für Quellcode und Downloads auf GitHub (GitHub, Inc.). Für Inhalte und Datenschutz externer Seiten sind ausschließlich deren Betreiber verantwortlich.</p>
+        `,
+      },
+      privacy: {
+        title: "Datenschutzerklärung (CH-DSG & EU-DSGVO)",
+        html: `
+          <h4>1. Grundsatz der Datensparsamkeit</h4>
+          <p>Diese Website verwendet <strong>keine Cookies</strong>, kein Login, keine Analyse-Tools, kein Tracking, keine Werbung und keine Drittanbieter-IP-Abfragen.</p>
+          <h4>2. Lokale Spracherkennung</h4>
+          <p>Die automatische Auswahl zwischen Deutsch und Englisch erfolgt zu 100 % lokal in deinem Browser anhand der Browsersprache (<code>navigator.language</code>) und Zeitzone. Beim manuellen Umschalten wird lediglich deine Sprachwahl lokal im Browser (<code>localStorage</code>) gespeichert und niemals an einen Server übertragen.</p>
+          <h4>3. Hosting über Firebase Hosting</h4>
+          <p>Diese statische Website wird über Firebase Hosting (Google Ireland Limited / Google LLC) bereitgestellt. Beim Aufruf können technisch notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitstempel, aufgerufene Datei, Browsertyp) kurzzeitig durch den Hoster zur Auslieferung und Missbrauchsabwehr verarbeitet werden (berechtigtes Interesse gem. CH-DSG / Art. 6 Abs. 1 lit. f DSGVO).</p>
+          <h4>4. Externe Downloads (GitHub)</h4>
+          <p>Beim Klick auf Download- oder Repository-Links verlässt du diese Website in Richtung GitHub. Dort gelten die Datenschutzbestimmungen von GitHub.</p>
+          <h4>5. Kontakt &amp; Betroffenenrechte</h4>
+          <p>Wenn du uns per E-Mail (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>) kontaktierst, werden deine Angaben ausschließlich zur Bearbeitung deiner Anfrage verwendet. Du hast das Recht auf Auskunft, Berichtigung und Löschung nach CH-DSG und EU-DSGVO.</p>
+        `,
+      },
+      license: {
+        title: "PowerOpt Source-Available Personal License",
+        html: `
+          <h4>Erlaubte Nutzung</h4>
+          <p>Du darfst den Quellcode einsehen, PowerOpt herunterladen, selbst kompilieren und <strong>ausschließlich für deinen eigenen persönlichen Gebrauch</strong> anpassen.</p>
+          <h4>Einschränkungen</h4>
+          <p>Ohne vorherige schriftliche Zustimmung (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>) ist es <strong>nicht erlaubt</strong>, originale oder veränderte Versionen (Quellcode oder Binaries) neu zu veröffentlichen, weiterzuverbreiten oder kommerziell zu nutzen.</p>
+          <h4>Vollständiger Lizenztext</h4>
+          <p>Den verbindlichen Lizenztext findest du im Repository: <a href="https://github.com/swissdev-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt/blob/main/LICENSE</a></p>
         `,
       },
     },
   };
 
-  function initialLang() {
+  // 100% local language detection (no external IP API calls)
+  function detectLocalLang() {
     try {
       const saved = localStorage.getItem("poweropt_lang");
       if (saved === "de" || saved === "en") return saved;
     } catch {}
-    return "de";
+
+    const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+    if (langs.some((l) => String(l).toLowerCase().startsWith("de"))) return "de";
+
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (/^Europe\/(Zurich|Berlin|Vienna|Vaduz|Busingen)$/i.test(tz)) return "de";
+    } catch {}
+    return "en";
   }
 
-  let currentLang = initialLang();
+  let currentLang = detectLocalLang();
 
   function applyLang(lang) {
-    currentLang = lang === "en" ? "en" : "de";
+    currentLang = lang === "de" ? "de" : "en";
     document.documentElement.lang = currentLang;
     const dict = I18N[currentLang];
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
-      if (dict[key] === undefined) return;
-      if (HTML_KEYS.has(key)) el.innerHTML = dict[key];
-      else el.textContent = dict[key];
+      if (dict[key] !== undefined) {
+        if (key === "dl_smartscreen") {
+          el.innerHTML = dict[key];
+        } else {
+          el.textContent = dict[key];
+        }
+      }
     });
 
     document.querySelectorAll(".lang-opt").forEach((opt) => {
@@ -242,43 +275,71 @@
 
   applyLang(currentLang);
 
-  // Interactive Win32 Window Preview
+  // Interactive PowerOpt Simulator in Hero
   const SIM_STATES = {
     eco: {
       meta: "2880 × 1800 · 60 Hz · HDR Off · Battery 78%",
-      status: "Eco Mode active · ~4.1 W · Fan Off",
+      toast: "Eco Mode active.",
+      telemetry: "~4.1 W · Fan Off",
     },
     entertainment: {
       meta: "2880 × 1800 · 60 Hz · HDR On · Battery 78%",
-      status: "Entertainment active · ~5.4 W · Fan Silent",
+      toast: "Entertainment active.",
+      telemetry: "~5.4 W · Fan Silent",
     },
     balanced: {
       meta: "2880 × 1800 · 60 Hz · HDR Off · Battery 78%",
-      status: "Balanced active · ~8.2 W · Full CPU",
+      toast: "Balanced active.",
+      telemetry: "~8.2 W · Full CPU",
     },
     performance: {
       meta: "2880 × 1800 · 120 Hz · HDR On · AC Power 100%",
-      status: "Performance active · 120 Hz · Max Boost",
+      toast: "Performance active.",
+      telemetry: "Max Boost · 120 Hz",
     },
     off: {
       meta: "2880 × 1800 · Windows Default · Battery 78%",
-      status: "Windows Default active · OS Managed",
+      toast: "Windows Default active.",
+      telemetry: "OS Managed",
     },
   };
 
   const modeRows = document.querySelectorAll(".mode-row");
   const simMeta = document.getElementById("simMeta");
-  const simStatus = document.getElementById("simStatus");
+  const simToast = document.getElementById("simToast");
+  const simTelemetry = document.getElementById("simTelemetry");
 
   modeRows.forEach((row) => {
     row.addEventListener("click", () => {
-      const st = SIM_STATES[row.getAttribute("data-mode")];
+      const m = row.getAttribute("data-mode");
+      const st = SIM_STATES[m];
       if (!st) return;
       modeRows.forEach((r) => r.classList.toggle("active", r === row));
       if (simMeta) simMeta.textContent = st.meta;
-      if (simStatus) simStatus.textContent = st.status;
+      if (simToast) simToast.textContent = st.toast;
+      if (simTelemetry) simTelemetry.textContent = st.telemetry;
     });
   });
+
+  // Scroll Reveal & Animated Benchmark Bars
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const delay = Number(entry.target.getAttribute("data-delay") || 0);
+        setTimeout(() => {
+          entry.target.classList.add("visible");
+          entry.target.querySelectorAll(".bar-fill[data-width]").forEach((bar) => {
+            bar.style.width = bar.getAttribute("data-width");
+          });
+        }, delay);
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
   // Legal Modals
   const modal = document.getElementById("legalModal");
@@ -287,10 +348,10 @@
   const modalClose = document.getElementById("modalClose");
 
   function openLegal(key) {
-    const item = LEGAL[currentLang][key];
-    if (!item || !modal) return;
-    modalTitle.textContent = item.title;
-    modalBody.innerHTML = item.html;
+    const content = LEGAL[currentLang][key];
+    if (!content || !modal) return;
+    modalTitle.textContent = content.title;
+    modalBody.innerHTML = content.html;
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
   }
