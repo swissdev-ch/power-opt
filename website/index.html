@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PowerOpt â€” Power &amp; Display Utility fÃ¼r Windows 11</title>
-  <meta name="description" content="Natives Rust + Win32 Utility fÃ¼r Windows 11 (x64 &amp; ARM64). Bildwiederholfrequenz, HDR, Energieplan, CPU-Boost, Prozessorlimit und Battery Saver ohne Hintergrunddienst." />
+  <title>PowerOpt — Power &amp; Display Utility für Windows 11</title>
+  <meta name="description" content="Natives Rust + Win32 Utility für Windows 11 (x64 &amp; ARM64). Bildwiederholfrequenz, HDR, Energieplan, CPU-Boost, Prozessorlimit und Battery Saver ohne Hintergrunddienst." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2.1.1" />
 </head>
 <body>
   <!-- Header -->
@@ -21,7 +21,7 @@
           </svg>
           <span>PowerOpt</span>
         </a>
-        <span class="mono-tag">[Rust Â· Win32]</span>
+        <span class="mono-tag">[Rust · Win32]</span>
       </div>
 
       <nav class="header-nav" aria-label="Navigation">
@@ -38,7 +38,7 @@
           <span class="lang-opt" data-lang="en">EN</span>
         </button>
         <a class="gh-link" href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">
-          GitHub <span aria-hidden="true">â†—</span>
+          GitHub <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
@@ -48,19 +48,19 @@
     <!-- Hero: 2-Spalten asymmetrisch -->
     <section class="wrap hero">
       <div class="hero-left">
-        <p class="mono-meta">v2.1.0 Â· Windows 11 x64 / ARM64 Â· +crt-static</p>
-        <h1 data-i18n="hero_title">Power &amp; Display Utility fÃ¼r Windows 11</h1>
+        <p class="mono-meta">v2.1.0 · Windows 11 x64 / ARM64 · +crt-static</p>
+        <h1 data-i18n="hero_title">Power &amp; Display Utility für Windows 11</h1>
         <p class="hero-desc" data-i18n="hero_desc">
-          Schaltet Bildwiederholfrequenz, HDR, Windows-Energieplan, CPU-Turbo-Boost, Prozessorlimit und Battery Saver direkt Ã¼ber native Win32-APIs. Kompiliert in Rust als einzelne <code>~470 KB</code>-Binary mit <code>~2â€“5 MB</code> RAM im Tray und <code>0 %</code> Idle-Last.
+          Schaltet Bildwiederholfrequenz, HDR, Windows-Energieplan, CPU-Turbo-Boost, Prozessorlimit und Battery Saver direkt über native Win32-APIs. Kompiliert in Rust als einzelne <code>~470 KB</code>-Binary mit <code>~2–5 MB</code> RAM im Tray und <code>0 %</code> Idle-Last.
         </p>
 
         <div class="hero-actions">
           <a href="#download" class="btn btn-primary" data-i18n="hero_dl">Download v2.1.0</a>
-          <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="hero_gh">GitHub-Repository â†—</a>
+          <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="hero_gh">GitHub-Repository ↗</a>
         </div>
 
         <p class="hero-footnote mono">
-          <span data-i18n="hero_foot_prefix">Installer fÃ¼r</span> <code>x64</code> &amp; <code>ARM64</code> Â·
+          <span data-i18n="hero_foot_prefix">Installer für</span> <code>x64</code> &amp; <code>ARM64</code> ·
           <a href="https://github.com/swissdev-ch/power-opt/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="hero_foot_zip">Portable ZIP &amp; SHA256SUMS.txt</a>
         </p>
       </div>
@@ -84,10 +84,10 @@
           <div class="win32-body">
             <div class="win32-head">
               <div>
-                <div class="win32-heading">PowerOpt <span class="muted">Â· My Profile</span></div>
-                <div class="win32-meta mono" id="simMeta">2880 Ã— 1800 Â· 60 Hz Â· HDR On Â· Battery 78%</div>
+                <div class="win32-heading">PowerOpt <span class="muted">· My Profile</span></div>
+                <div class="win32-meta mono" id="simMeta">2880 × 1800 · 60 Hz · HDR On · Battery 78%</div>
               </div>
-              <span class="win32-gear" aria-hidden="true">âš™</span>
+              <span class="win32-gear" aria-hidden="true">⚙</span>
             </div>
 
             <div class="mode-list" role="radiogroup" aria-label="PowerOpt Modi">
@@ -95,7 +95,7 @@
                 <span class="mode-ind"></span>
                 <span class="mode-text">
                   <span class="mode-name">Eco Mode</span>
-                  <span class="mode-spec mono">60 Hz Â· HDR off Â· Power Saver Â· Battery Saver on Â· Boost off Â· CPU 70%</span>
+                  <span class="mode-spec mono">60 Hz · HDR off · Power Saver · Battery Saver on · Boost off · CPU 70%</span>
                 </span>
                 <span class="mode-state mono">Active</span>
               </button>
@@ -104,7 +104,7 @@
                 <span class="mode-ind"></span>
                 <span class="mode-text">
                   <span class="mode-name">Entertainment</span>
-                  <span class="mode-spec mono">60 Hz Â· HDR on Â· Power Saver Â· Boost off Â· CPU 70%</span>
+                  <span class="mode-spec mono">60 Hz · HDR on · Power Saver · Boost off · CPU 70%</span>
                 </span>
                 <span class="mode-state mono">Active</span>
               </button>
@@ -113,7 +113,7 @@
                 <span class="mode-ind"></span>
                 <span class="mode-text">
                   <span class="mode-name">Balanced</span>
-                  <span class="mode-spec mono">60 Hz Â· Balanced Â· Battery Saver default Â· CPU 100%</span>
+                  <span class="mode-spec mono">60 Hz · Balanced · Battery Saver default · CPU 100%</span>
                 </span>
                 <span class="mode-state mono">Active</span>
               </button>
@@ -122,7 +122,7 @@
                 <span class="mode-ind"></span>
                 <span class="mode-text">
                   <span class="mode-name">Performance</span>
-                  <span class="mode-spec mono">120 Hz Â· Best Performance Â· Battery Saver off Â· Full Boost</span>
+                  <span class="mode-spec mono">120 Hz · Best Performance · Battery Saver off · Full Boost</span>
                 </span>
                 <span class="mode-state mono">Active</span>
               </button>
@@ -131,19 +131,19 @@
                 <span class="mode-ind"></span>
                 <span class="mode-text">
                   <span class="mode-name">Off (Windows Default)</span>
-                  <span class="mode-spec" data-i18n="sim_off">Windows steuert Energieplan und Display selbststÃ¤ndig</span>
+                  <span class="mode-spec" data-i18n="sim_off">Windows steuert Energieplan und Display selbstständig</span>
                 </span>
                 <span class="mode-state mono">Active</span>
               </button>
             </div>
 
             <div class="win32-statusbar mono">
-              <span id="simStatus">Entertainment active Â· ~5.4 W Â· Fan Silent</span>
+              <span id="simStatus">Entertainment active · ~5.4 W · Fan Silent</span>
               <span class="muted">Log</span>
             </div>
           </div>
         </div>
-        <p class="preview-caption mono" data-i18n="sim_caption">Interaktive Vorschau â€” Modi anklickbar</p>
+        <p class="preview-caption mono" data-i18n="sim_caption">Interaktive Vorschau — Modi anklickbar</p>
       </div>
     </section>
 
@@ -161,8 +161,8 @@
               <tr>
                 <th data-i18n="th_impl">Implementierung</th>
                 <th data-i18n="th_ram">Tray-RAM (Working Set)</th>
-                <th data-i18n="th_size">Binary-GrÃ¶ÃŸe</th>
-                <th data-i18n="th_deps">Runtime-AbhÃ¤ngigkeiten</th>
+                <th data-i18n="th_size">Binary-Größe</th>
+                <th data-i18n="th_deps">Runtime-Abhängigkeiten</th>
                 <th data-i18n="th_poll">Polling / Timer</th>
               </tr>
             </thead>
@@ -171,7 +171,7 @@
                 <td class="mono"><strong>PowerOpt (Rust / Win32)</strong></td>
                 <td class="mono">
                   <div class="ram-cell">
-                    <span class="accent">2â€“5 MB</span>
+                    <span class="accent">2–5 MB</span>
                     <span class="bar-track"><span class="bar-fill accent-bg" style="width: 3%"></span></span>
                   </div>
                 </td>
@@ -183,7 +183,7 @@
                 <td class="mono muted">.NET / WPF Utility</td>
                 <td class="mono muted">
                   <div class="ram-cell">
-                    <span>35â€“70 MB</span>
+                    <span>35–70 MB</span>
                     <span class="bar-track"><span class="bar-fill muted-bg" style="width: 24%"></span></span>
                   </div>
                 </td>
@@ -195,11 +195,11 @@
                 <td class="mono muted">Electron / OEM-Suite</td>
                 <td class="mono muted">
                   <div class="ram-cell">
-                    <span>180â€“350 MB</span>
+                    <span>180–350 MB</span>
                     <span class="bar-track"><span class="bar-fill muted-bg" style="width: 100%"></span></span>
                   </div>
                 </td>
-                <td class="mono muted">120â€“400 MB</td>
+                <td class="mono muted">120–400 MB</td>
                 <td class="mono muted">Chromium + Node.js + Dienste</td>
                 <td class="mono muted" data-i18n="td_poll_high">Dauerhafte Dienste &amp; Telemetrie</td>
               </tr>
@@ -209,19 +209,19 @@
 
         <ol class="guarantees">
           <li>
-            <span class="g-key mono">01 Â· EVENT-DRIVEN</span>
+            <span class="g-key mono">01 · EVENT-DRIVEN</span>
             <p data-i18n="g1">
-              Kein Polling, kein Hintergrunddienst: reine Win32-Nachrichtenschleife mit <code>WM_POWERBROADCAST</code> fÃ¼r Stromwechsel und <code>K32EmptyWorkingSet</code> beim Minimieren ins Tray.
+              Kein Polling, kein Hintergrunddienst: reine Win32-Nachrichtenschleife mit <code>WM_POWERBROADCAST</code> für Stromwechsel und <code>K32EmptyWorkingSet</code> beim Minimieren ins Tray.
             </p>
           </li>
           <li>
-            <span class="g-key mono">02 Â· &lt; 30 MS START</span>
+            <span class="g-key mono">02 · &lt; 30 MS START</span>
             <p data-i18n="g2">
-              Kompiliert mit LTO und statisch gelinkter C-Runtime (<code>+crt-static</code>). BenÃ¶tigt weder .NET noch WebView2 oder Visual C++ Redistributable.
+              Kompiliert mit LTO und statisch gelinkter C-Runtime (<code>+crt-static</code>). Benötigt weder .NET noch WebView2 oder Visual C++ Redistributable.
             </p>
           </li>
           <li>
-            <span class="g-key mono">03 Â· GDI + DPI V2</span>
+            <span class="g-key mono">03 · GDI + DPI V2</span>
             <p data-i18n="g3">
               Doppelt gepuffertes GDI-Rendering mit <code>Per-Monitor-V2</code>-DPI-Skalierung und nativer dunkler Titelleiste (<code>DWMWA_USE_IMMERSIVE_DARK_MODE</code>) ohne GPU-Animationsoverhead.
             </p>
@@ -235,7 +235,7 @@
       <div class="wrap">
         <div class="section-bar">
           <h2 data-i18n="feat_title">Technische Spezifikation</h2>
-          <span class="mono muted" data-i18n="feat_sub">Kompatibel mit LCD, Mini-LED, OLED Â· SDR &amp; HDR</span>
+          <span class="mono muted" data-i18n="feat_sub">Kompatibel mit LCD, Mini-LED, OLED · SDR &amp; HDR</span>
         </div>
 
         <div class="spec-grid">
@@ -244,8 +244,8 @@
               <span class="spec-tag mono">Hz</span>
               <span class="spec-api mono">ChangeDisplaySettingsEx</span>
             </div>
-            <h3 data-i18n="f1_t">Bildwiederholfrequenz ohne AuflÃ¶sungswechsel</h3>
-            <p data-i18n="f1_d">Liest alle vom Grafiktreiber gemeldeten Modi via <code>EnumDisplaySettingsExW</code> aus und wechselt ausschlieÃŸlich <code>dmDisplayFrequency</code>.</p>
+            <h3 data-i18n="f1_t">Bildwiederholfrequenz ohne Auflösungswechsel</h3>
+            <p data-i18n="f1_d">Liest alle vom Grafiktreiber gemeldeten Modi via <code>EnumDisplaySettingsExW</code> aus und wechselt ausschließlich <code>dmDisplayFrequency</code>.</p>
           </div>
 
           <div class="spec-item">
@@ -254,16 +254,16 @@
               <span class="spec-api mono">DisplayConfig API</span>
             </div>
             <h3 data-i18n="f2_t">Natives HDR &amp; Entertainment-Profil</h3>
-            <p data-i18n="f2_d">Steuert <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> pro Modus. Das Entertainment-Profil aktiviert HDR bei 60 Hz mit Power Saver und 70 % CPU-Limit fÃ¼r Videostreaming.</p>
+            <p data-i18n="f2_d">Steuert <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> pro Modus. Das Entertainment-Profil aktiviert HDR bei 60 Hz mit Power Saver und 70 % CPU-Limit für Videostreaming.</p>
           </div>
 
           <div class="spec-item">
             <div class="spec-head">
               <span class="spec-tag mono">CPU</span>
-              <span class="spec-api mono">PERFBOOSTMODE Â· PROCTHROTTLEMAX</span>
+              <span class="spec-api mono">PERFBOOSTMODE · PROCTHROTTLEMAX</span>
             </div>
             <h3 data-i18n="f3_t">Turbo-Boost &amp; Prozessorlimit</h3>
-            <p data-i18n="f3_d">Deaktiviert optional CPU-Turbo-Boost und begrenzt den maximalen Prozessorzustand (<code>50 %â€“100 %</code>) Ã¼ber <code>powercfg</code> fÃ¼r ruhigen LÃ¼fterbetrieb und geringere Leistungsaufnahme.</p>
+            <p data-i18n="f3_d">Deaktiviert optional CPU-Turbo-Boost und begrenzt den maximalen Prozessorzustand (<code>50 %–100 %</code>) über <code>powercfg</code> für ruhigen Lüfterbetrieb und geringere Leistungsaufnahme.</p>
           </div>
 
           <div class="spec-item">
@@ -271,8 +271,8 @@
               <span class="spec-tag mono">AC/DC</span>
               <span class="spec-api mono">WM_POWERBROADCAST</span>
             </div>
-            <h3 data-i18n="f4_t">Getrennte Stromregeln (standardmÃ¤ÃŸig aus)</h3>
-            <p data-i18n="f4_d">UnabhÃ¤ngige Zielmodi beim Ausstecken (DC) und Einstecken (AC). StandardmÃ¤ÃŸig deaktiviert, damit Windows-Energieoptionen nicht ungefragt Ã¼berschrieben werden.</p>
+            <h3 data-i18n="f4_t">Getrennte Stromregeln (standardmäßig aus)</h3>
+            <p data-i18n="f4_d">Unabhängige Zielmodi beim Ausstecken (DC) und Einstecken (AC). Standardmäßig deaktiviert, damit Windows-Energieoptionen nicht ungefragt überschrieben werden.</p>
           </div>
 
           <div class="spec-item">
@@ -281,7 +281,7 @@
               <span class="spec-api mono">%LocalAppData%\PowerOptimisation</span>
             </div>
             <h3 data-i18n="f5_t">Profile, Export/Import &amp; optionale Helligkeit</h3>
-            <p data-i18n="f5_d">Alle Parameter pro Modus konfigurierbar inkl. Transparenz und optionaler WMI-Helligkeit (Standard: unverÃ¤ndert fÃ¼r Umgebungslichtsensoren). Profile lassen sich als JSON exportieren und importieren.</p>
+            <p data-i18n="f5_d">Alle Parameter pro Modus konfigurierbar inkl. Transparenz und optionaler WMI-Helligkeit (Standard: unverändert für Umgebungslichtsensoren). Profile lassen sich als JSON exportieren und importieren.</p>
           </div>
 
           <div class="spec-item">
@@ -290,7 +290,7 @@
               <span class="spec-api mono">rollback-services.ps1</span>
             </div>
             <h3 data-i18n="f6_t">Dienst-Scanner mit Backup &amp; Defender-Schutz</h3>
-            <p data-i18n="f6_d">PrÃ¼ft auf verzichtbare OEM-Telemetrie- und Updater-Dienste und erstellt vor Ã„nderungen ein JSON-Backup samt PowerShell-Rollback. Microsoft Defender und Windows Security sind fest ausgeschlossen.</p>
+            <p data-i18n="f6_d">Prüft auf verzichtbare OEM-Telemetrie- und Updater-Dienste und erstellt vor Änderungen ein JSON-Backup samt PowerShell-Rollback. Microsoft Defender und Windows Security sind fest ausgeschlossen.</p>
           </div>
         </div>
       </div>
@@ -301,7 +301,7 @@
       <div class="wrap">
         <div class="section-bar">
           <h2 data-i18n="dl_title">Download &amp; Verifikation</h2>
-          <span class="mono muted">Release v2.1.0 Â· GitHub Actions CI</span>
+          <span class="mono muted">Release v2.1.0 · GitHub Actions CI</span>
         </div>
 
         <div class="dl-layout">
@@ -337,15 +337,15 @@
                   <td data-i18n="dl_pkg_port">Portable ZIP</td>
                   <td class="mono muted">PowerOpt-v2.1.0-portable-win-*.zip</td>
                   <td class="dl-col-action">
-                    <a class="btn btn-ghost btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest" target="_blank" rel="noopener noreferrer">Releases â†—</a>
+                    <a class="btn btn-ghost btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest" target="_blank" rel="noopener noreferrer">Releases ↗</a>
                   </td>
                 </tr>
                 <tr>
                   <td class="mono">SHA-256</td>
-                  <td data-i18n="dl_pkg_hash">PrÃ¼fsummen</td>
+                  <td data-i18n="dl_pkg_hash">Prüfsummen</td>
                   <td class="mono muted">SHA256SUMS.txt</td>
                   <td class="dl-col-action">
-                    <a class="btn btn-ghost btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256 â†—</a>
+                    <a class="btn btn-ghost btn-sm" href="https://github.com/swissdev-ch/power-opt/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA256 ↗</a>
                   </td>
                 </tr>
               </tbody>
@@ -355,12 +355,12 @@
           <aside class="dl-notes">
             <div class="note-block">
               <div class="note-title mono" data-i18n="note_inst_t">INSTALLATIONSZIEL</div>
-              <p data-i18n="note_inst_d">Installiert nach <code>C:\Program Files\PowerOpt</code> inklusive StartmenÃ¼-Eintrag, optionalem <code>--minimized</code>-Autostart und Deinstaller. Keine zusÃ¤tzlichen Runtimes erforderlich.</p>
+              <p data-i18n="note_inst_d">Installiert nach <code>C:\Program Files\PowerOpt</code> inklusive Startmenü-Eintrag, optionalem <code>--minimized</code>-Autostart und Deinstaller. Keine zusätzlichen Runtimes erforderlich.</p>
             </div>
 
             <div class="note-block">
               <div class="note-title mono" data-i18n="note_ss_t">SMARTSCREEN-HINWEIS</div>
-              <p data-i18n="note_ss_d">Die Binaries werden Ã¼ber <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> gebaut, sind aber nicht kommerziell signiert. Bei einer SmartScreen-Meldung: <strong>Weitere Informationen â†’ Trotzdem ausfÃ¼hren</strong>, Hash gegen <code>SHA256SUMS.txt</code> prÃ¼fen oder lokal per <code>cargo build --release</code> bauen.</p>
+              <p data-i18n="note_ss_d">Die Binaries werden über <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> gebaut, sind aber nicht kommerziell signiert. Bei einer SmartScreen-Meldung: <strong>Weitere Informationen → Trotzdem ausführen</strong>, Hash gegen <code>SHA256SUMS.txt</code> prüfen oder lokal per <code>cargo build --release</code> bauen.</p>
             </div>
 
             <div class="note-block">
@@ -376,7 +376,7 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div class="mono muted">PowerOpt Â· SwissDev</div>
+      <div class="mono muted">PowerOpt · SwissDev</div>
       <div class="footer-links">
         <button type="button" class="link-btn" data-modal="impressum" data-i18n="legal_imprint">Impressum</button>
         <button type="button" class="link-btn" data-modal="privacy" data-i18n="legal_privacy">Datenschutz</button>
@@ -386,17 +386,17 @@
     </div>
   </footer>
 
-  <!-- Modal fÃ¼r Impressum / Datenschutz / Lizenz -->
+  <!-- Modal für Impressum / Datenschutz / Lizenz -->
   <div id="legalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="modalTitle">Impressum</h3>
-        <button type="button" id="modalClose" class="modal-close" aria-label="SchlieÃŸen">âœ•</button>
+        <button type="button" id="modalClose" class="modal-close" aria-label="Schließen">✕</button>
       </div>
       <div id="modalBody" class="modal-body"></div>
     </div>
   </div>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2.1.1" defer></script>
 </body>
 </html>

@@ -5,55 +5,55 @@
       nav_benchmarks: "Benchmarks",
       nav_download: "Download",
       nav_docs: "Docs",
-      hero_title: "Power & Display Utility fÃ¼r Windows 11",
+      hero_title: "Power & Display Utility für Windows 11",
       hero_desc:
-        "Schaltet Bildwiederholfrequenz, HDR, Windows-Energieplan, CPU-Turbo-Boost, Prozessorlimit und Battery Saver direkt Ã¼ber native Win32-APIs. Kompiliert in Rust als einzelne <code>~470 KB</code>-Binary mit <code>~2â€“5 MB</code> RAM im Tray und <code>0 %</code> Idle-Last.",
+        "Schaltet Bildwiederholfrequenz, HDR, Windows-Energieplan, CPU-Turbo-Boost, Prozessorlimit und Battery Saver direkt über native Win32-APIs. Kompiliert in Rust als einzelne <code>~470 KB</code>-Binary mit <code>~2–5 MB</code> RAM im Tray und <code>0 %</code> Idle-Last.",
       hero_dl: "Download v2.1.0",
-      hero_gh: "GitHub-Repository â†—",
-      hero_foot_prefix: "Installer fÃ¼r",
+      hero_gh: "GitHub-Repository ↗",
+      hero_foot_prefix: "Installer für",
       hero_foot_zip: "Portable ZIP & SHA256SUMS.txt",
-      sim_off: "Windows steuert Energieplan und Display selbststÃ¤ndig",
-      sim_caption: "Interaktive Vorschau â€” Modi anklickbar",
+      sim_off: "Windows steuert Energieplan und Display selbstständig",
+      sim_caption: "Interaktive Vorschau — Modi anklickbar",
       bench_title: "Ressourcenverbrauch & Architektur",
       bench_sub: "Messwerte im Leerlauf (Windows 11, System-Tray)",
       th_impl: "Implementierung",
       th_ram: "Tray-RAM (Working Set)",
-      th_size: "Binary-GrÃ¶ÃŸe",
-      th_deps: "Runtime-AbhÃ¤ngigkeiten",
+      th_size: "Binary-Größe",
+      th_deps: "Runtime-Abhängigkeiten",
       th_poll: "Polling / Timer",
       td_deps_rust: "Keine (+crt-static)",
       td_poll_rust: "0 (Event-basiert)",
       td_poll_mid: "Oft DispatcherTimer",
       td_poll_high: "Dauerhafte Dienste & Telemetrie",
-      g1: "Kein Polling, kein Hintergrunddienst: reine Win32-Nachrichtenschleife mit <code>WM_POWERBROADCAST</code> fÃ¼r Stromwechsel und <code>K32EmptyWorkingSet</code> beim Minimieren ins Tray.",
-      g2: "Kompiliert mit LTO und statisch gelinkter C-Runtime (<code>+crt-static</code>). BenÃ¶tigt weder .NET noch WebView2 oder Visual C++ Redistributable.",
+      g1: "Kein Polling, kein Hintergrunddienst: reine Win32-Nachrichtenschleife mit <code>WM_POWERBROADCAST</code> für Stromwechsel und <code>K32EmptyWorkingSet</code> beim Minimieren ins Tray.",
+      g2: "Kompiliert mit LTO und statisch gelinkter C-Runtime (<code>+crt-static</code>). Benötigt weder .NET noch WebView2 oder Visual C++ Redistributable.",
       g3: "Doppelt gepuffertes GDI-Rendering mit <code>Per-Monitor-V2</code>-DPI-Skalierung und nativer dunkler Titelleiste (<code>DWMWA_USE_IMMERSIVE_DARK_MODE</code>) ohne GPU-Animationsoverhead.",
       feat_title: "Technische Spezifikation",
-      feat_sub: "Kompatibel mit LCD, Mini-LED, OLED Â· SDR & HDR",
-      f1_t: "Bildwiederholfrequenz ohne AuflÃ¶sungswechsel",
-      f1_d: "Liest alle vom Grafiktreiber gemeldeten Modi via <code>EnumDisplaySettingsExW</code> aus und wechselt ausschlieÃŸlich <code>dmDisplayFrequency</code>.",
+      feat_sub: "Kompatibel mit LCD, Mini-LED, OLED · SDR & HDR",
+      f1_t: "Bildwiederholfrequenz ohne Auflösungswechsel",
+      f1_d: "Liest alle vom Grafiktreiber gemeldeten Modi via <code>EnumDisplaySettingsExW</code> aus und wechselt ausschließlich <code>dmDisplayFrequency</code>.",
       f2_t: "Natives HDR & Entertainment-Profil",
-      f2_d: "Steuert <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> pro Modus. Das Entertainment-Profil aktiviert HDR bei 60 Hz mit Power Saver und 70 % CPU-Limit fÃ¼r Videostreaming.",
+      f2_d: "Steuert <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> pro Modus. Das Entertainment-Profil aktiviert HDR bei 60 Hz mit Power Saver und 70 % CPU-Limit für Videostreaming.",
       f3_t: "Turbo-Boost & Prozessorlimit",
-      f3_d: "Deaktiviert optional CPU-Turbo-Boost und begrenzt den maximalen Prozessorzustand (<code>50 %â€“100 %</code>) Ã¼ber <code>powercfg</code> fÃ¼r ruhigen LÃ¼fterbetrieb und geringere Leistungsaufnahme.",
-      f4_t: "Getrennte Stromregeln (standardmÃ¤ÃŸig aus)",
-      f4_d: "UnabhÃ¤ngige Zielmodi beim Ausstecken (DC) und Einstecken (AC). StandardmÃ¤ÃŸig deaktiviert, damit Windows-Energieoptionen nicht ungefragt Ã¼berschrieben werden.",
+      f3_d: "Deaktiviert optional CPU-Turbo-Boost und begrenzt den maximalen Prozessorzustand (<code>50 %–100 %</code>) über <code>powercfg</code> für ruhigen Lüfterbetrieb und geringere Leistungsaufnahme.",
+      f4_t: "Getrennte Stromregeln (standardmäßig aus)",
+      f4_d: "Unabhängige Zielmodi beim Ausstecken (DC) und Einstecken (AC). Standardmäßig deaktiviert, damit Windows-Energieoptionen nicht ungefragt überschrieben werden.",
       f5_t: "Profile, Export/Import & optionale Helligkeit",
-      f5_d: "Alle Parameter pro Modus konfigurierbar inkl. Transparenz und optionaler WMI-Helligkeit (Standard: unverÃ¤ndert fÃ¼r Umgebungslichtsensoren). Profile lassen sich als JSON exportieren und importieren.",
+      f5_d: "Alle Parameter pro Modus konfigurierbar inkl. Transparenz und optionaler WMI-Helligkeit (Standard: unverändert für Umgebungslichtsensoren). Profile lassen sich als JSON exportieren und importieren.",
       f6_t: "Dienst-Scanner mit Backup & Defender-Schutz",
-      f6_d: "PrÃ¼ft auf verzichtbare OEM-Telemetrie- und Updater-Dienste und erstellt vor Ã„nderungen ein JSON-Backup samt PowerShell-Rollback. Microsoft Defender und Windows Security sind fest ausgeschlossen.",
+      f6_d: "Prüft auf verzichtbare OEM-Telemetrie- und Updater-Dienste und erstellt vor Änderungen ein JSON-Backup samt PowerShell-Rollback. Microsoft Defender und Windows Security sind fest ausgeschlossen.",
       dl_title: "Download & Verifikation",
       dl_th_arch: "Architektur",
       dl_th_type: "Paket",
       dl_th_file: "Datei",
       dl_pkg_inst: "Installer (Inno Setup)",
       dl_pkg_port: "Portable ZIP",
-      dl_pkg_hash: "PrÃ¼fsummen",
+      dl_pkg_hash: "Prüfsummen",
       note_inst_t: "INSTALLATIONSZIEL",
-      note_inst_d: "Installiert nach <code>C:\\Program Files\\PowerOpt</code> inklusive StartmenÃ¼-Eintrag, optionalem <code>--minimized</code>-Autostart und Deinstaller. Keine zusÃ¤tzlichen Runtimes erforderlich.",
+      note_inst_d: "Installiert nach <code>C:\\Program Files\\PowerOpt</code> inklusive Startmenü-Eintrag, optionalem <code>--minimized</code>-Autostart und Deinstaller. Keine zusätzlichen Runtimes erforderlich.",
       note_ss_t: "SMARTSCREEN-HINWEIS",
       note_ss_d:
-        'Die Binaries werden Ã¼ber <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> gebaut, sind aber nicht kommerziell signiert. Bei einer SmartScreen-Meldung: <strong>Weitere Informationen â†’ Trotzdem ausfÃ¼hren</strong>, Hash gegen <code>SHA256SUMS.txt</code> prÃ¼fen oder lokal per <code>cargo build --release</code> bauen.',
+        'Die Binaries werden über <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> gebaut, sind aber nicht kommerziell signiert. Bei einer SmartScreen-Meldung: <strong>Weitere Informationen → Trotzdem ausführen</strong>, Hash gegen <code>SHA256SUMS.txt</code> prüfen oder lokal per <code>cargo build --release</code> bauen.',
       note_src_t: "QUELLCODE & FEEDBACK",
       note_src_d:
         'Source-Code, Releases und Issues auf <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a> (ein Star hilft beim Auffinden des Projekts).',
@@ -68,13 +68,13 @@
       nav_docs: "Docs",
       hero_title: "Power & Display Utility for Windows 11",
       hero_desc:
-        "Switches refresh rate, HDR, Windows power plan, CPU Turbo Boost, max processor state, and Battery Saver via native Win32 APIs. Compiled in Rust as a single <code>~470 KB</code> binary using <code>~2â€“5 MB</code> tray RAM and <code>0%</code> idle CPU.",
+        "Switches refresh rate, HDR, Windows power plan, CPU Turbo Boost, max processor state, and Battery Saver via native Win32 APIs. Compiled in Rust as a single <code>~470 KB</code> binary using <code>~2–5 MB</code> tray RAM and <code>0%</code> idle CPU.",
       hero_dl: "Download v2.1.0",
-      hero_gh: "GitHub Repository â†—",
+      hero_gh: "GitHub Repository ↗",
       hero_foot_prefix: "Installers for",
       hero_foot_zip: "Portable ZIP & SHA256SUMS.txt",
       sim_off: "Let Windows manage power plan and display settings",
-      sim_caption: "Interactive preview â€” click any mode",
+      sim_caption: "Interactive preview — click any mode",
       bench_title: "Resource Footprint & Architecture",
       bench_sub: "Idle measurements (Windows 11, system tray)",
       th_impl: "Implementation",
@@ -90,13 +90,13 @@
       g2: "Compiled with LTO and statically linked C runtime (<code>+crt-static</code>). Requires no .NET, no WebView2, and no Visual C++ Redistributable.",
       g3: "Double-buffered GDI rendering with <code>Per-Monitor-V2</code> DPI scaling and native dark title bar (<code>DWMWA_USE_IMMERSIVE_DARK_MODE</code>) with zero GPU animation overhead.",
       feat_title: "Technical Specification",
-      feat_sub: "Compatible with LCD, Mini-LED, OLED Â· SDR & HDR",
+      feat_sub: "Compatible with LCD, Mini-LED, OLED · SDR & HDR",
       f1_t: "Refresh Rate Without Resolution Change",
       f1_d: "Enumerates all driver-reported modes via <code>EnumDisplaySettingsExW</code> and modifies only <code>dmDisplayFrequency</code>.",
       f2_t: "Native HDR & Entertainment Profile",
       f2_d: "Controls <code>DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE</code> per mode. Entertainment mode enables HDR at 60 Hz with Power Saver and a 70% CPU cap for video streaming.",
       f3_t: "Turbo Boost & Max Processor State",
-      f3_d: "Optionally disables CPU Turbo Boost and caps maximum processor state (<code>50%â€“100%</code>) via <code>powercfg</code> for quiet fans and lower power draw.",
+      f3_d: "Optionally disables CPU Turbo Boost and caps maximum processor state (<code>50%–100%</code>) via <code>powercfg</code> for quiet fans and lower power draw.",
       f4_t: "Separate AC/DC Rules (Off by Default)",
       f4_d: "Independent target modes on unplug (DC) and plug-in (AC). Disabled by default so Windows power settings are never overridden unexpectedly.",
       f5_t: "Profiles, Export/Import & Optional Brightness",
@@ -114,7 +114,7 @@
       note_inst_d: "Installs to <code>C:\\Program Files\\PowerOpt</code> with Start Menu entry, optional <code>--minimized</code> autostart, and standard uninstaller. No extra runtimes required.",
       note_ss_t: "SMARTSCREEN NOTE",
       note_ss_d:
-        'Binaries are built via <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> but are not commercially signed. On a SmartScreen prompt: click <strong>More info â†’ Run anyway</strong>, verify against <code>SHA256SUMS.txt</code>, or build locally with <code>cargo build --release</code>.',
+        'Binaries are built via <a href="https://github.com/swissdev-ch/power-opt/blob/main/.github/workflows/release.yml" target="_blank" rel="noopener noreferrer">GitHub Actions</a> but are not commercially signed. On a SmartScreen prompt: click <strong>More info → Run anyway</strong>, verify against <code>SHA256SUMS.txt</code>, or build locally with <code>cargo build --release</code>.',
       note_src_t: "SOURCE & FEEDBACK",
       note_src_d:
         'Source code, releases, and issues at <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a> (starring helps others find the project).',
@@ -132,12 +132,12 @@
         title: "Impressum",
         html: `
           <h4>Verantwortlich</h4>
-          <p><strong>SwissDev (PowerOpt)</strong><br/>Privates, nicht-kommerzielles Softwareprojekt Â· Schweiz</p>
+          <p><strong>SwissDev (PowerOpt)</strong><br/>Privates, nicht-kommerzielles Softwareprojekt · Schweiz</p>
           <h4>Kontakt</h4>
           <p>E-Mail: <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a><br/>
           Repository: <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a></p>
           <h4>Haftungsausschluss</h4>
-          <p>PowerOpt wird kostenlos und ohne GewÃ¤hrleistung (â€žAS ISâ€œ) bereitgestellt. Jegliche Haftung fÃ¼r SchÃ¤den aus der Nutzung dieser Website oder der Software wird im gesetzlich zulÃ¤ssigen Umfang ausgeschlossen.</p>
+          <p>PowerOpt wird kostenlos und ohne Gewährleistung („AS IS“) bereitgestellt. Jegliche Haftung für Schäden aus der Nutzung dieser Website oder der Software wird im gesetzlich zulässigen Umfang ausgeschlossen.</p>
         `,
       },
       privacy: {
@@ -146,21 +146,21 @@
           <h4>Keine Cookies, kein Tracking</h4>
           <p>Diese Website verwendet keine Cookies, kein Login, keine Analyse-Tools, kein Tracking und keine Drittanbieter-IP-Abfragen.</p>
           <h4>Sprachauswahl</h4>
-          <p>Die Standardsprache ist Deutsch. Beim manuellen Umschalten auf EN/DE wird die Auswahl ausschlieÃŸlich lokal in <code>localStorage</code> gespeichert und nicht Ã¼bertragen.</p>
+          <p>Die Standardsprache ist Deutsch. Beim manuellen Umschalten auf EN/DE wird die Auswahl ausschließlich lokal in <code>localStorage</code> gespeichert und nicht übertragen.</p>
           <h4>Hosting (Firebase Hosting)</h4>
-          <p>Diese statische Website wird Ã¼ber Firebase Hosting (Google Ireland Limited / Google LLC) ausgeliefert. Dabei kÃ¶nnen technisch notwendige Server-Zugriffslogs (IP-Adresse, Zeitstempel, URL, User-Agent) zur Auslieferung und Missbrauchsabwehr verarbeitet werden.</p>
+          <p>Diese statische Website wird über Firebase Hosting (Google Ireland Limited / Google LLC) ausgeliefert. Dabei können technisch notwendige Server-Zugriffslogs (IP-Adresse, Zeitstempel, URL, User-Agent) zur Auslieferung und Missbrauchsabwehr verarbeitet werden.</p>
           <h4>Externe Links &amp; Kontakt</h4>
-          <p>Download- und Repository-Links fÃ¼hren zu GitHub (GitHub, Inc.). Kontaktanfragen an <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a> werden ausschlieÃŸlich zur Beantwortung verwendet.</p>
+          <p>Download- und Repository-Links führen zu GitHub (GitHub, Inc.). Kontaktanfragen an <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a> werden ausschließlich zur Beantwortung verwendet.</p>
         `,
       },
       license: {
         title: "PowerOpt Source-Available Personal License",
         html: `
           <h4>Erlaubt</h4>
-          <p>Quellcode einsehen, kompilieren und ausschlieÃŸlich fÃ¼r den eigenen persÃ¶nlichen Gebrauch verÃ¤ndern.</p>
+          <p>Quellcode einsehen, kompilieren und ausschließlich für den eigenen persönlichen Gebrauch verändern.</p>
           <h4>Nicht erlaubt</h4>
-          <p>Ohne schriftliche Zustimmung (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>) keine Weiterverbreitung, NeuverÃ¶ffentlichung (auch modifizierter Versionen) und keine kommerzielle Nutzung.</p>
-          <h4>VollstÃ¤ndiger Lizenztext</h4>
+          <p>Ohne schriftliche Zustimmung (<a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a>) keine Weiterverbreitung, Neuveröffentlichung (auch modifizierter Versionen) und keine kommerzielle Nutzung.</p>
+          <h4>Vollständiger Lizenztext</h4>
           <p><a href="https://github.com/swissdev-ch/power-opt/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt/blob/main/LICENSE</a></p>
         `,
       },
@@ -170,7 +170,7 @@
         title: "Legal Notice",
         html: `
           <h4>Operator</h4>
-          <p><strong>SwissDev (PowerOpt)</strong><br/>Private, non-commercial software project Â· Switzerland</p>
+          <p><strong>SwissDev (PowerOpt)</strong><br/>Private, non-commercial software project · Switzerland</p>
           <h4>Contact</h4>
           <p>Email: <a href="mailto:swissdev.ch@gmail.com">swissdev.ch@gmail.com</a><br/>
           Repository: <a href="https://github.com/swissdev-ch/power-opt" target="_blank" rel="noopener noreferrer">github.com/swissdev-ch/power-opt</a></p>
@@ -245,24 +245,24 @@
   // Interactive Win32 Window Preview
   const SIM_STATES = {
     eco: {
-      meta: "2880 Ã— 1800 Â· 60 Hz Â· HDR Off Â· Battery 78%",
-      status: "Eco Mode active Â· ~4.1 W Â· Fan Off",
+      meta: "2880 × 1800 · 60 Hz · HDR Off · Battery 78%",
+      status: "Eco Mode active · ~4.1 W · Fan Off",
     },
     entertainment: {
-      meta: "2880 Ã— 1800 Â· 60 Hz Â· HDR On Â· Battery 78%",
-      status: "Entertainment active Â· ~5.4 W Â· Fan Silent",
+      meta: "2880 × 1800 · 60 Hz · HDR On · Battery 78%",
+      status: "Entertainment active · ~5.4 W · Fan Silent",
     },
     balanced: {
-      meta: "2880 Ã— 1800 Â· 60 Hz Â· HDR Off Â· Battery 78%",
-      status: "Balanced active Â· ~8.2 W Â· Full CPU",
+      meta: "2880 × 1800 · 60 Hz · HDR Off · Battery 78%",
+      status: "Balanced active · ~8.2 W · Full CPU",
     },
     performance: {
-      meta: "2880 Ã— 1800 Â· 120 Hz Â· HDR On Â· AC Power 100%",
-      status: "Performance active Â· 120 Hz Â· Max Boost",
+      meta: "2880 × 1800 · 120 Hz · HDR On · AC Power 100%",
+      status: "Performance active · 120 Hz · Max Boost",
     },
     off: {
-      meta: "2880 Ã— 1800 Â· Windows Default Â· Battery 78%",
-      status: "Windows Default active Â· OS Managed",
+      meta: "2880 × 1800 · Windows Default · Battery 78%",
+      status: "Windows Default active · OS Managed",
     },
   };
 

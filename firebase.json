@@ -17,9 +17,15 @@
         ]
       },
       {
-        "source": "**/*.@(css|js|ico|svg)",
+        "source": "**/*.@(html|css|js)",
         "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=604800" }
+          { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+        ]
+      },
+      {
+        "source": "**/*.@(ico|svg)",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=86400" }
         ]
       }
     ]
