@@ -16,6 +16,7 @@ create-backup.ps1
 apply-blocklist.ps1
 scan_*_raw.json
 
-# Temp NuGet/AppData folders
+# Temp NuGet/AppData/Firebase cache folders
 .appdata/
 .nuget/
+.firebase/
