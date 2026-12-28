@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/poweropt-logo.svg" alt="PowerOpt Logo" width="120" />
+</p>
+
 # PowerOpt
 
 🌐 **Official Website:** **[power-opt.web.app](https://power-opt.web.app)**
