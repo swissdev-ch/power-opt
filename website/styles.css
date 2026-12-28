@@ -84,7 +84,18 @@ a {
   gap: 10px;
   font-weight: 600;
   font-size: 15px;
+  line-height: 1;
   letter-spacing: -0.01em;
+}
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-icon svg {
+  display: block;
 }
 
 .badge-rust {
