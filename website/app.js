@@ -30,7 +30,7 @@
         "No .NET, no WebView2, no VC++ Redistributable. Runs out of the box on any clean Windows 11 x64 or ARM64 installation.",
       tech_2_t: "Zero Background Services & Zero Polling",
       tech_2_d:
-        "Pure Win32 message loop reacting strictly to OS events (WM_POWERBROADCAST). Zero timer wakeups during sleep or battery use.",
+        "Pure Win32 message loop reacting strictly to OS events (WM_POWERBROADCAST, WM_DISPLAYCHANGE, WM_DEVICECHANGE). Zero timer wakeups during sleep or battery use.",
       tech_3_t: "Instant Startup (< 30 ms)",
       tech_3_d:
         "Double-buffered GDI rendering with Per-Monitor V2 DPI scaling and pure #000000 OLED black surfaces.",
@@ -48,6 +48,20 @@
       f5_d: "Fine-tune Hz, HDR, Power Plan, Battery Saver, CPU Boost, Max CPU, Transparency & optional Brightness per mode — save, duplicate, or share as JSON.",
       f6_t: "Defender-Safe System Scanner",
       f6_d: "Optional scan for dispensable OEM telemetry & updater services with automatic JSON backup and PowerShell rollback. Microsoft Defender is strictly protected.",
+      dock_eyebrow: "OPTIONAL · MULTI-VENDOR BATTERY PROTECTION",
+      dock_tag: "0% Idle CPU · Event-Driven",
+      dock_t: "Smart Dock Charge Hold & True-Bypass Fail-Safe",
+      dock_d:
+        "Automatically protects your battery whenever your laptop is docked (AC power + external monitor). Charges normally up to 80% and then engages EC Charge Hold / Bypass — or holds immediately at your current percentage (e.g. 88%) on Hold-capable hardware — and restores normal 100% charging the instant you undock.",
+      dock_p1_t: "Event-Driven Dock Detection",
+      dock_p1_d:
+        "Reacts solely to native Win32 power & display events (WM_POWERBROADCAST, WM_DISPLAYCHANGE, WM_DEVICECHANGE) — zero background polling.",
+      dock_p2_t: "Strict True-Bypass Verification",
+      dock_p2_d:
+        "Verifies zero charge/discharge current via IOCTL_BATTERY_QUERY_STATUS and protects against harmful AC micro-cycling or drain.",
+      dock_p3_t: "Automatic Fail-Safe & Clean Fallback",
+      dock_p3_d:
+        "Reverts to Normal charging immediately if bypass isn't verified, and cleanly greys out the toggle with a clear reason on unsupported devices or non-admin runs.",
       dl_eyebrow: "FREE DOWNLOAD · WINDOWS 11",
       dl_title: "Install everything you need in 5 seconds.",
       dl_sub:
@@ -98,7 +112,7 @@
         "Kein .NET, kein WebView2, keine VC++ Redistributable. Läuft sofort auf jedem frischen Windows 11 x64- oder ARM64-System.",
       tech_2_t: "Keine Hintergrunddienste & kein Polling",
       tech_2_d:
-        "Reine Win32-Nachrichtenschleife, die ausschließlich auf OS-Events (WM_POWERBROADCAST) reagiert. Null CPU-Wakeups im Leerlauf.",
+        "Reine Win32-Nachrichtenschleife, die ausschließlich auf OS-Events (WM_POWERBROADCAST, WM_DISPLAYCHANGE, WM_DEVICECHANGE) reagiert. Null CPU-Wakeups im Leerlauf.",
       tech_3_t: "Sofortstart (< 30 ms)",
       tech_3_d:
         "Doppelt gepuffertes GDI-Rendering mit Per-Monitor-V2-DPI-Skalierung und reinem #000000 OLED-Schwarz.",
@@ -116,6 +130,20 @@
       f5_d: "Passe Hz, HDR, Energieplan, Battery Saver, CPU-Boost, Max-CPU, Transparenz & optionale Helligkeit pro Modus frei an — speichere, dupliziere oder exportiere als JSON.",
       f6_t: "Defender-sicherer System-Scanner",
       f6_d: "Optionaler Scan nach verzichtbaren OEM-Telemetrie- & Updater-Diensten inkl. automatischem JSON-Backup und PowerShell-Rollback. Microsoft Defender bleibt strikt geschützt.",
+      dock_eyebrow: "OPTIONAL · MULTI-VENDOR AKKU-SCHUTZ",
+      dock_tag: "0 % Idle-CPU · Event-gesteuert",
+      dock_t: "Smart Dock Charge Hold & Echter Bypass-Fail-Safe",
+      dock_d:
+        "Schützt deinen Akku automatisch, sobald der Laptop an einer Dockingstation hängt (Netzstrom + externer Monitor). Lädt bis 80 % und schaltet dann auf EC Charge Hold / Bypass — oder hält den aktuellen Stand (z. B. 88 %) auf Hold-fähiger Hardware sofort — und stellt beim Abdocken automatisch wieder normales 100-%-Laden her.",
+      dock_p1_t: "Event-gesteuerte Dock-Erkennung",
+      dock_p1_d:
+        "Reagiert ausschließlich auf native Win32-Power- & Display-Events (WM_POWERBROADCAST, WM_DISPLAYCHANGE, WM_DEVICECHANGE) — komplett ohne Dauer-Polling.",
+      dock_p2_t: "Strenge Bypass-Verifizierung",
+      dock_p2_d:
+        "Prüft per IOCTL_BATTERY_QUERY_STATUS auf echten Nullstrom (~0 mW) und schützt vor schädlichem Micro-Cycling oder Entladen im Netzbetrieb.",
+      dock_p3_t: "Automatischer Fail-Safe & Fallback",
+      dock_p3_d:
+        "Schaltet bei fehlgeschlagener Prüfung sofort auf Normal zurück und graut den Toggle auf nicht unterstützten Geräten oder ohne Admin-Rechte sauber mit Hinweis aus.",
       dl_eyebrow: "KOSTENLOSER DOWNLOAD · WINDOWS 11",
       dl_title: "Installiert in 5 Sekunden alles, was du brauchst.",
       dl_sub:

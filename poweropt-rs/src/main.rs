@@ -1,5 +1,7 @@
 #![windows_subsystem = "windows"]
 
+mod battery;
+mod charge;
 mod display;
 mod hdr;
 mod models;

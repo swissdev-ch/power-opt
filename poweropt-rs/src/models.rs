@@ -392,11 +392,19 @@ pub struct AppSettings {
     #[serde(default)]
     pub saved_transparency_value: Option<u32>,
     #[serde(default)]
+    pub smart_dock_charge_hold: bool,
+    #[serde(default = "default_charge_limit")]
+    pub smart_dock_charge_limit_percent: u8,
+    #[serde(default)]
     pub profiles: Vec<UserProfile>,
 }
 
 fn default_schema() -> u32 {
     2
+}
+
+fn default_charge_limit() -> u8 {
+    80
 }
 
 impl AppSettings {
@@ -426,6 +434,8 @@ impl AppSettings {
             active_profile_name: "Default (Neutral)".into(),
             active_mode: PowerModeId::None,
             saved_transparency_value: None,
+            smart_dock_charge_hold: false,
+            smart_dock_charge_limit_percent: 80,
             profiles: vec![
                 UserProfile::preset_neutral(),
                 UserProfile::preset_max_battery(),
@@ -498,6 +508,8 @@ impl AppSettings {
             active_profile_name: my.name,
             active_mode: PowerModeId::None,
             saved_transparency_value: None,
+            smart_dock_charge_hold: false,
+            smart_dock_charge_limit_percent: 80,
             profiles,
         };
         settings.ensure_valid();
@@ -514,6 +526,9 @@ impl AppSettings {
         }
         if !self.profiles.iter().any(|p| p.name.eq_ignore_ascii_case(&self.active_profile_name)) {
             self.active_profile_name = self.profiles[0].name.clone();
+        }
+        if !(50..=95).contains(&self.smart_dock_charge_limit_percent) {
+            self.smart_dock_charge_limit_percent = 80;
         }
     }
 
@@ -551,5 +566,33 @@ impl AppSettings {
     pub fn import_profile(path: &Path) -> Result<UserProfile, String> {
         let raw = fs::read_to_string(path).map_err(|e| e.to_string())?;
         serde_json::from_str::<UserProfile>(&raw).map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn backwards_compatible_settings_json_defaults_smart_dock_off_at_80() {
+        let legacy_json = r#"{
+            "SchemaVersion": 2,
+            "ActiveProfileName": "Default (Neutral)",
+            "ActiveMode": "Eco",
+            "SavedTransparencyValue": null,
+            "Profiles": [
+                {
+                    "Name": "Default (Neutral)",
+                    "AutoOnUnplug": "None",
+                    "AutoOnPlug": "None",
+                    "MinimizeToTray": true,
+                    "CloseToTray": false
+                }
+            ]
+        }"#;
+        let mut parsed: AppSettings = serde_json::from_str(legacy_json).expect("legacy JSON must parse");
+        parsed.ensure_valid();
+        assert!(!parsed.smart_dock_charge_hold);
+        assert_eq!(parsed.smart_dock_charge_limit_percent, 80);
     }
 }

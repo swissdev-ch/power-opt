@@ -657,6 +657,107 @@ h2 {
   color: var(--muted);
 }
 
+/* Smart Dock Charge Hold Spotlight */
+.dock-spotlight {
+  margin-top: 18px;
+  padding: 26px;
+  border-color: #2A2A32;
+}
+
+.dock-spotlight-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.dock-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.dock-icon {
+  margin-bottom: 0;
+  color: var(--accent);
+  border-color: rgba(16, 185, 129, 0.35);
+  background: var(--accent-dim);
+  flex-shrink: 0;
+}
+
+.dock-eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.dock-eyebrow {
+  margin-bottom: 0;
+}
+
+.dock-spotlight h3 {
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+
+.vendor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.vendor-chip {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  background: #000000;
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.vendor-chip-muted {
+  color: var(--muted);
+}
+
+.dock-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  max-width: 820px;
+  margin-bottom: 20px;
+}
+
+.dock-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.dock-pillar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dock-pillar strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+
+.dock-pillar p {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
 /* Download Section */
 .download-box {
   background: var(--surface);
@@ -927,6 +1028,7 @@ h2 {
   }
   .bench-grid,
   .feat-grid,
+  .dock-pillars,
   .dl-grid {
     grid-template-columns: 1fr;
   }

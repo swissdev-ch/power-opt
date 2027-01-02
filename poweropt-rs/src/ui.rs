@@ -1,3 +1,5 @@
+use crate::battery;
+use crate::charge::{DockEffect, HardwareAvailability, SmartDockController};
 use crate::display::{self, DisplayModeInfo};
 use crate::hdr;
 use crate::models::{
@@ -29,17 +31,22 @@ use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
-    GetSystemMetrics, GetWindowLongPtrW, IsZoomed, LoadCursorW, LoadIconW, PostQuitMessage,
-    RegisterClassExW, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow,
-    TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA, IDC_ARROW, IDC_HAND,
-    MINMAXINFO, MSG, PBT_APMPOWERSTATUSCHANGE, SC_MINIMIZE, SM_CXSCREEN, SM_CYSCREEN,
-    SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE, SW_RESTORE, SW_SHOW, WM_CLOSE, WM_CREATE,
-    WM_DESTROY, WM_DPICHANGED, WM_ERASEBKGND, WM_GETMINMAXINFO, WM_KEYDOWN, WM_LBUTTONDOWN,
-    WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY, WM_PAINT, WM_POWERBROADCAST, WM_SETCURSOR,
-    WM_SIZE, WM_SYSCOMMAND, WNDCLASSEXW, WS_CLIPCHILDREN, WS_OVERLAPPEDWINDOW,
+    GetSystemMetrics, GetWindowLongPtrW, IsZoomed, KillTimer, LoadCursorW, LoadIconW,
+    PostQuitMessage, RegisterClassExW, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
+    SetWindowPos, ShowWindow, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT,
+    GWLP_USERDATA, IDC_ARROW, IDC_HAND, MINMAXINFO, MSG, PBT_APMPOWERSTATUSCHANGE, SC_MINIMIZE,
+    SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE, SW_RESTORE, SW_SHOW,
+    WM_CLOSE, WM_CREATE, WM_DESTROY, WM_DEVICECHANGE, WM_DISPLAYCHANGE, WM_DPICHANGED,
+    WM_ERASEBKGND, WM_GETMINMAXINFO, WM_KEYDOWN, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_MOUSEWHEEL,
+    WM_NCDESTROY, WM_PAINT, WM_POWERBROADCAST, WM_SETCURSOR, WM_SIZE, WM_SYSCOMMAND, WM_TIMER,
+    WNDCLASSEXW, WS_CLIPCHILDREN, WS_OVERLAPPEDWINDOW,
 };
 
 const DWMWA_CAPTION_COLOR: u32 = 35;
+const TIMER_BYPASS_VERIFY: usize = 0x504F;
+const DBT_DEVNODES_CHANGED: usize = 0x0007;
+const DBT_DEVICEARRIVAL: usize = 0x8000;
+const DBT_DEVICEREMOVECOMPLETE: usize = 0x8004;
 
 // Win32 COLORREF is 0x00BBGGRR
 const fn rgb(r: u8, g: u8, b: u8) -> u32 {
@@ -58,6 +65,11 @@ const COL_TEXT: u32 = rgb(0xF4, 0xF4, 0xF5);
 const COL_MUTED: u32 = rgb(0x88, 0x88, 0x90);
 const COL_ACCENT: u32 = rgb(0xF4, 0xF4, 0xF5);
 const COL_TOGGLE_OFF: u32 = rgb(0x20, 0x20, 0x24);
+const COL_DISABLED_BG: u32 = rgb(0x06, 0x06, 0x07);
+const COL_DISABLED_BORDER: u32 = rgb(0x18, 0x18, 0x1C);
+const COL_DISABLED_TEXT: u32 = rgb(0x55, 0x55, 0x5E);
+const COL_DISABLED_TOGGLE: u32 = rgb(0x14, 0x14, 0x18);
+const COL_DISABLED_KNOB: u32 = rgb(0x3C, 0x3C, 0x44);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SettingsTab {
@@ -100,6 +112,8 @@ enum HitId {
     TglMinToTray,
     TglCloseToTray,
     TglAutostart,
+    TglSmartDock,
+    OptDockLimit,
     ScanRun,
     ScanBlock,
     ScanRollback,
@@ -133,6 +147,7 @@ struct AppState {
     display_info: DisplayModeInfo,
     hdr_supported: bool,
     hdr_enabled: bool,
+    smart_dock: SmartDockController,
     toast: String,
     logs: Vec<String>,
     scan_items: Vec<ScanItem>,
@@ -150,10 +165,40 @@ struct AppState {
 
 impl AppState {
     fn new(started_minimized: bool) -> Self {
-        let settings = AppSettings::load();
+        let mut settings = AppSettings::load();
         let display_info = display::get_current_mode();
         let hdr_st = hdr::get_primary_hdr_status();
         let pwr = power::get_power_info();
+        let batt = battery::query_battery_telemetry();
+        let smart_dock = SmartDockController::detect_system(batt.has_battery);
+        if !smart_dock.can_toggle() && settings.smart_dock_charge_hold {
+            settings.smart_dock_charge_hold = false;
+            settings.save();
+        }
+        let mut init_logs = vec!["PowerOpt native Rust engine ready (0% idle CPU).".into()];
+        let dock_init_log = match smart_dock.availability() {
+            HardwareAvailability::Supported {
+                vendor,
+                supports_exact_hold,
+            } => format!(
+                "Smart Dock Charge Hold: {vendor} backend ready ({}).",
+                if *supports_exact_hold {
+                    "exact Hold/Bypass"
+                } else {
+                    "percent Limit"
+                }
+            ),
+            HardwareAvailability::RequiresAdmin { vendor } => format!(
+                "Smart Dock Charge Hold: {vendor} detected — Administrator rights required."
+            ),
+            HardwareAvailability::NoBattery => {
+                "Smart Dock Charge Hold: Disabled (no internal battery).".into()
+            }
+            HardwareAvailability::Unsupported => {
+                "Smart Dock Charge Hold: Not supported on this device.".into()
+            }
+        };
+        init_logs.push(dock_init_log);
         Self {
             hwnd: null_mut(),
             dpi: 96,
@@ -168,8 +213,9 @@ impl AppState {
             display_info,
             hdr_supported: hdr_st.supported,
             hdr_enabled: hdr_st.enabled,
+            smart_dock,
             toast: "Ready".into(),
-            logs: vec!["PowerOpt native Rust engine ready (0% idle CPU).".into()],
+            logs: init_logs,
             scan_items: Vec::new(),
             scan_scroll: 0,
             tray: None,
@@ -362,6 +408,59 @@ impl AppState {
         }
     }
 
+    fn apply_dock_effect(&mut self, eff: DockEffect) {
+        if eff.cancel_verify_timer && !self.hwnd.is_null() {
+            unsafe {
+                KillTimer(self.hwnd, TIMER_BYPASS_VERIFY);
+            }
+        }
+        if let Some(delay_ms) = eff.arm_verify_timer_ms {
+            if !self.hwnd.is_null() {
+                unsafe {
+                    SetTimer(self.hwnd, TIMER_BYPASS_VERIFY, delay_ms, None);
+                }
+            }
+        }
+        if eff.disable_setting_and_save && self.settings.smart_dock_charge_hold {
+            self.settings.smart_dock_charge_hold = false;
+            self.settings.save();
+        }
+        for line in eff.logs {
+            self.append_log(line);
+        }
+        if let Some(t) = eff.toast {
+            self.toast = t;
+        }
+    }
+
+    fn evaluate_smart_dock(&mut self, source: &str) {
+        let telemetry = battery::query_battery_telemetry();
+        let has_ext = display::has_external_display();
+        let eff = self.smart_dock.on_environment_event(
+            self.settings.smart_dock_charge_hold,
+            self.settings.smart_dock_charge_limit_percent,
+            &telemetry,
+            has_ext,
+            source,
+        );
+        self.apply_dock_effect(eff);
+    }
+
+    fn handle_verify_timer(&mut self) {
+        if !self.hwnd.is_null() {
+            unsafe {
+                KillTimer(self.hwnd, TIMER_BYPASS_VERIFY);
+            }
+        }
+        let telemetry = battery::query_battery_telemetry();
+        let has_ext = display::has_external_display();
+        let eff = self.smart_dock.on_verify_timer(&telemetry, has_ext);
+        self.apply_dock_effect(eff);
+        unsafe {
+            InvalidateRect(self.hwnd, null(), 0);
+        }
+    }
+
     fn open_dark_dropdown(&mut self, owner: HitId, anchor: RECT, items: Vec<(String, bool)>) {
         // Toggle closed if clicking the same selector again
         if let Some(dd) = &self.dropdown {
@@ -509,6 +608,15 @@ impl AppState {
                     self.settings.save();
                     self.evaluate_auto_rules("Rule", true);
                     self.toast = "Auto-rule saved.".into();
+                }
+            }
+            HitId::OptDockLimit => {
+                let vals = [60u8, 70, 80, 85, 90];
+                if let Some(&v) = vals.get(idx) {
+                    self.settings.smart_dock_charge_limit_percent = v;
+                    self.settings.save();
+                    self.toast = format!("Dock charge limit set to {v}%.");
+                    self.evaluate_smart_dock("Limit Change");
                 }
             }
             _ => {}
@@ -795,6 +903,39 @@ impl AppState {
                     "Could not update autostart entry.".into()
                 };
             }
+            HitId::TglSmartDock => {
+                self.dropdown = None;
+                if self.smart_dock.can_toggle() {
+                    let next = !self.settings.smart_dock_charge_hold;
+                    self.settings.smart_dock_charge_hold = next;
+                    self.settings.save();
+                    if next {
+                        self.toast = format!(
+                            "Smart Dock Charge Hold enabled ({}%).",
+                            self.settings.smart_dock_charge_limit_percent
+                        );
+                    } else {
+                        self.toast = "Smart Dock Charge Hold disabled.".into();
+                    }
+                    self.evaluate_smart_dock("Toggle");
+                }
+            }
+            HitId::OptDockLimit => {
+                if self.smart_dock.can_toggle() {
+                    let cur = self.settings.smart_dock_charge_limit_percent;
+                    let items = [
+                        (60u8, "60% (maximum longevity)"),
+                        (70u8, "70%"),
+                        (80u8, "80% (recommended)"),
+                        (85u8, "85%"),
+                        (90u8, "90%"),
+                    ]
+                    .iter()
+                    .map(|(v, l)| ((*l).into(), *v == cur))
+                    .collect();
+                    self.open_dark_dropdown(HitId::OptDockLimit, anchor, items);
+                }
+            }
             HitId::ScanRun => {
                 self.dropdown = None;
                 self.scan_items = scanner::scan_system();
@@ -905,6 +1046,9 @@ impl AppState {
                 pstr.push_str(&format!(" {}%", pwr.battery_percent));
             }
             meta_parts.push(pstr);
+            if let Some(badge) = self.smart_dock.header_badge() {
+                meta_parts.push(badge);
+            }
             draw_text(
                 mem_dc,
                 self.font_small,
@@ -1194,13 +1338,13 @@ impl AppState {
     fn paint_behavior_tab(&mut self, hdc: *mut core::ffi::c_void, x: i32, mut y: i32, w: i32) {
         let p = self.settings.active_profile().clone();
 
-        let r1 = RECT { left: x, top: y, right: x + w, bottom: y + self.s(32) };
+        let r1 = RECT { left: x, top: y, right: x + w, bottom: y + self.s(30) };
         self.draw_selector_row(hdc, r1, "On Unplug (Battery / DC)", p.auto_on_unplug.label(), HitId::OptAutoUnplug);
-        y += self.s(38);
+        y += self.s(35);
 
-        let r2 = RECT { left: x, top: y, right: x + w, bottom: y + self.s(32) };
+        let r2 = RECT { left: x, top: y, right: x + w, bottom: y + self.s(30) };
         self.draw_selector_row(hdc, r2, "On Plug-In (AC Power)", p.auto_on_plug.label(), HitId::OptAutoPlug);
-        y += self.s(44);
+        y += self.s(38);
 
         let toggles = [
             ("Minimize to System Tray", "Hides window from taskbar when minimized", p.minimize_to_tray, HitId::TglMinToTray),
@@ -1209,19 +1353,20 @@ impl AppState {
         ];
 
         for (title, sub, on, hid) in toggles {
-            let r = RECT { left: x, top: y, right: x + w, bottom: y + self.s(44) };
+            let row_h = self.s(41);
+            let r = RECT { left: x, top: y, right: x + w, bottom: y + row_h };
             let bg = if self.hover == Some(hid) { COL_ROW_HOVER } else { COL_ROW };
             draw_round_box(hdc, r, bg, COL_BORDER, self.s(5));
-            draw_text(hdc, self.font_regular, COL_TEXT, r.left + self.s(12), r.top + self.s(6), w - self.s(70), self.s(16), title, DT_LEFT);
-            draw_text(hdc, self.font_small, COL_MUTED, r.left + self.s(12), r.top + self.s(23), w - self.s(70), self.s(15), sub, DT_LEFT);
+            draw_text(hdc, self.font_regular, COL_TEXT, r.left + self.s(12), r.top + self.s(5), w - self.s(70), self.s(16), title, DT_LEFT);
+            draw_text(hdc, self.font_small, COL_MUTED, r.left + self.s(12), r.top + self.s(21), w - self.s(70), self.s(15), sub, DT_LEFT);
 
             let tw = self.s(36);
             let th = self.s(18);
             let tr = RECT {
                 left: r.right - self.s(12) - tw,
-                top: r.top + (self.s(44) - th) / 2,
+                top: r.top + (row_h - th) / 2,
                 right: r.right - self.s(12),
-                bottom: r.top + (self.s(44) + th) / 2,
+                bottom: r.top + (row_h + th) / 2,
             };
             draw_round_box(hdc, tr, if on { COL_ACCENT } else { COL_TOGGLE_OFF }, if on { COL_ACCENT } else { COL_BORDER_ACT }, th);
             let knob_sz = self.s(12);
@@ -1231,7 +1376,63 @@ impl AppState {
             draw_round_box(hdc, kr, if on { COL_BG } else { COL_MUTED }, if on { COL_BG } else { COL_MUTED }, knob_sz);
 
             self.hits.push(HitRect { rect: r, id: hid });
-            y += self.s(50);
+            y += row_h + self.s(5);
+        }
+
+        // Smart Dock Charge Hold (80% / Hold) — Multi-Vendor + Strict Bypass Protection
+        y += self.s(4);
+        let can_toggle = self.smart_dock.can_toggle();
+        let dock_on = can_toggle && self.settings.smart_dock_charge_hold;
+        let dock_limit = self.settings.smart_dock_charge_limit_percent;
+        let dock_title = format!("Smart Dock Charge Hold ({dock_limit}% / Hold)");
+        let dock_status = self.smart_dock.ui_status_line(dock_on, dock_limit);
+
+        let dock_h = self.s(44);
+        let dock_r = RECT { left: x, top: y, right: x + w, bottom: y + dock_h };
+        let (card_bg, card_border, title_col, sub_col) = if can_toggle {
+            let bg = if self.hover == Some(HitId::TglSmartDock) { COL_ROW_HOVER } else { COL_ROW };
+            let border = if dock_on { COL_BORDER_ACT } else { COL_BORDER };
+            (bg, border, COL_TEXT, COL_MUTED)
+        } else {
+            (COL_DISABLED_BG, COL_DISABLED_BORDER, COL_DISABLED_TEXT, COL_DISABLED_TEXT)
+        };
+        draw_round_box(hdc, dock_r, card_bg, card_border, self.s(5));
+        draw_text(hdc, self.font_regular, title_col, dock_r.left + self.s(12), dock_r.top + self.s(6), w - self.s(70), self.s(16), &dock_title, DT_LEFT);
+        draw_text(hdc, self.font_small, sub_col, dock_r.left + self.s(12), dock_r.top + self.s(23), w - self.s(70), self.s(15), &dock_status, DT_LEFT);
+
+        let tw = self.s(36);
+        let th = self.s(18);
+        let tr = RECT {
+            left: dock_r.right - self.s(12) - tw,
+            top: dock_r.top + (dock_h - th) / 2,
+            right: dock_r.right - self.s(12),
+            bottom: dock_r.top + (dock_h + th) / 2,
+        };
+        let (tgl_bg, tgl_border, knob_col) = if !can_toggle {
+            (COL_DISABLED_TOGGLE, COL_DISABLED_BORDER, COL_DISABLED_KNOB)
+        } else if dock_on {
+            (COL_ACCENT, COL_ACCENT, COL_BG)
+        } else {
+            (COL_TOGGLE_OFF, COL_BORDER_ACT, COL_MUTED)
+        };
+        draw_round_box(hdc, tr, tgl_bg, tgl_border, th);
+        let knob_sz = self.s(12);
+        let kx = if dock_on { tr.right - knob_sz - self.s(3) } else { tr.left + self.s(3) };
+        let ky = tr.top + (th - knob_sz) / 2;
+        let kr = RECT { left: kx, top: ky, right: kx + knob_sz, bottom: ky + knob_sz };
+        draw_round_box(hdc, kr, knob_col, knob_col, knob_sz);
+
+        if can_toggle {
+            self.hits.push(HitRect { rect: dock_r, id: HitId::TglSmartDock });
+        }
+        y += dock_h + self.s(5);
+
+        if can_toggle {
+            let lim_rc = RECT { left: x, top: y, right: x + w, bottom: y + self.s(27) };
+            let lim_val = format!("{dock_limit}%");
+            self.draw_selector_row(hdc, lim_rc, "Dock Charge Threshold", &lim_val, HitId::OptDockLimit);
+        } else if let Some(notice) = self.smart_dock.disabled_notice() {
+            draw_text(hdc, self.font_small, COL_MUTED, x + self.s(4), y, w - self.s(8), self.s(18), &notice, DT_LEFT);
         }
     }
 
@@ -1452,6 +1653,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
 
         state.sync_tray_visibility();
         state.evaluate_auto_rules("Startup", true);
+        state.evaluate_smart_dock("Startup");
         return 0;
     }
 
@@ -1593,8 +1795,32 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
         WM_POWERBROADCAST => {
             if wparam as u32 == PBT_APMPOWERSTATUSCHANGE {
                 state.evaluate_auto_rules("Power Event", false);
+                state.evaluate_smart_dock("Power Event");
+                InvalidateRect(hwnd, null(), 0);
             }
             1
+        }
+        WM_DISPLAYCHANGE => {
+            state.refresh_live_status();
+            state.evaluate_smart_dock("Display Event");
+            InvalidateRect(hwnd, null(), 0);
+            0
+        }
+        WM_DEVICECHANGE => {
+            if wparam == DBT_DEVNODES_CHANGED
+                || wparam == DBT_DEVICEARRIVAL
+                || wparam == DBT_DEVICEREMOVECOMPLETE
+            {
+                state.evaluate_smart_dock("Device Event");
+                InvalidateRect(hwnd, null(), 0);
+            }
+            1
+        }
+        WM_TIMER => {
+            if wparam == TIMER_BYPASS_VERIFY {
+                state.handle_verify_timer();
+            }
+            0
         }
         WM_TRAYICON => {
             let action = state.tray.as_ref().and_then(|t| t.handle_message(lparam));
@@ -1619,6 +1845,8 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam:
             0
         }
         WM_DESTROY => {
+            KillTimer(hwnd, TIMER_BYPASS_VERIFY);
+            state.smart_dock.on_app_exit();
             state.tray = None;
             state.destroy_fonts();
             PostQuitMessage(0);

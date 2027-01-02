@@ -7,7 +7,7 @@
   <meta name="description" content="Ultra-lightweight native Rust + Win32 utility for Windows 11. Switch refresh rate, HDR, power plans, CPU boost, max CPU state &amp; Battery Saver in one click — ~470 KB, ~2–5 MB RAM, zero dependencies." />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="styles.css?v=2.1.4" />
+  <link rel="stylesheet" href="styles.css?v=2.2.0" />
 </head>
 <body>
   <div class="ambient-grid" aria-hidden="true"></div>
@@ -233,7 +233,7 @@
               <span class="check">✓</span>
               <div>
                 <strong data-i18n="tech_2_t">Zero Background Services &amp; Zero Polling</strong>
-                <p data-i18n="tech_2_d">Pure Win32 message loop reacting strictly to OS events (WM_POWERBROADCAST). Zero timer wakeups during sleep or battery use.</p>
+                <p data-i18n="tech_2_d">Pure Win32 message loop reacting strictly to OS events (WM_POWERBROADCAST, WM_DISPLAYCHANGE, WM_DEVICECHANGE). Zero timer wakeups during sleep or battery use.</p>
               </div>
             </li>
             <li>
@@ -292,6 +292,57 @@
           <p data-i18n="f6_d">Optional scan for dispensable OEM telemetry &amp; updater services with automatic JSON backup and PowerShell rollback. Microsoft Defender is strictly protected.</p>
         </article>
       </div>
+
+      <!-- Smart Dock Charge Hold Feature Spotlight -->
+      <article class="card dock-spotlight reveal" data-delay="80">
+        <div class="dock-spotlight-head">
+          <div class="dock-title-wrap">
+            <div class="feat-icon dock-icon">80%</div>
+            <div>
+              <div class="dock-eyebrow-row">
+                <span class="eyebrow dock-eyebrow" data-i18n="dock_eyebrow">OPTIONAL · MULTI-VENDOR BATTERY PROTECTION</span>
+                <span class="bench-tag" data-i18n="dock_tag">0% Idle CPU · Event-Driven</span>
+              </div>
+              <h3 data-i18n="dock_t">Smart Dock Charge Hold &amp; True-Bypass Fail-Safe</h3>
+            </div>
+          </div>
+          <div class="vendor-chips" aria-label="Supported vendors">
+            <span class="vendor-chip">HP</span>
+            <span class="vendor-chip">ASUS</span>
+            <span class="vendor-chip">Lenovo</span>
+            <span class="vendor-chip">Dell</span>
+            <span class="vendor-chip vendor-chip-muted">Acer / ACPI</span>
+          </div>
+        </div>
+
+        <p class="dock-desc" data-i18n="dock_d">
+          Automatically protects your battery whenever your laptop is docked (AC power + external monitor). Charges normally up to 80% and then engages EC Charge Hold / Bypass — or holds immediately at your current percentage (e.g. 88%) on Hold-capable hardware — and restores normal 100% charging the instant you undock.
+        </p>
+
+        <div class="dock-pillars">
+          <div class="dock-pillar">
+            <span class="check">✓</span>
+            <div>
+              <strong data-i18n="dock_p1_t">Event-Driven Dock Detection</strong>
+              <p data-i18n="dock_p1_d">Reacts solely to native Win32 power &amp; display events (WM_POWERBROADCAST, WM_DISPLAYCHANGE, WM_DEVICECHANGE) — zero background polling.</p>
+            </div>
+          </div>
+          <div class="dock-pillar">
+            <span class="check">✓</span>
+            <div>
+              <strong data-i18n="dock_p2_t">Strict True-Bypass Verification</strong>
+              <p data-i18n="dock_p2_d">Verifies zero charge/discharge current via IOCTL_BATTERY_QUERY_STATUS and protects against harmful AC micro-cycling or drain.</p>
+            </div>
+          </div>
+          <div class="dock-pillar">
+            <span class="check">✓</span>
+            <div>
+              <strong data-i18n="dock_p3_t">Automatic Fail-Safe &amp; Clean Fallback</strong>
+              <p data-i18n="dock_p3_d">Reverts to Normal charging immediately if bypass isn't verified, and cleanly greys out the toggle with a clear reason on unsupported devices or non-admin runs.</p>
+            </div>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- Download Section -->
@@ -380,6 +431,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=2.1.2" defer></script>
+  <script src="app.js?v=2.2.0" defer></script>
 </body>
 </html>

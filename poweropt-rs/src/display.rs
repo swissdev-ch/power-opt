@@ -1,6 +1,12 @@
 use std::collections::BTreeSet;
 use std::mem::size_of;
 use std::ptr::null_mut;
+use windows_sys::Win32::Devices::Display::{
+    GetDisplayConfigBufferSizes, QueryDisplayConfig, DISPLAYCONFIG_MODE_INFO,
+    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EMBEDDED,
+    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INTERNAL, DISPLAYCONFIG_OUTPUT_TECHNOLOGY_LVDS,
+    DISPLAYCONFIG_OUTPUT_TECHNOLOGY_UDI_EMBEDDED, DISPLAYCONFIG_PATH_INFO, QDC_ONLY_ACTIVE_PATHS,
+};
 use windows_sys::Win32::Graphics::Gdi::{
     ChangeDisplaySettingsExW, EnumDisplaySettingsExW, CDS_TEST, CDS_UPDATEREGISTRY, DEVMODEW,
     DISP_CHANGE_BADMODE, DISP_CHANGE_RESTART, DISP_CHANGE_SUCCESSFUL, DM_DISPLAYFREQUENCY,
@@ -137,4 +143,62 @@ pub fn set_refresh_rate(target_hz: i32) -> DisplayChangeResult {
             message: format!("ChangeDisplaySettingsEx failed (code {res})."),
         }
     }
+}
+
+fn is_internal_output_technology(tech: i32) -> bool {
+    tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INTERNAL
+        || tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_LVDS
+        || tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EMBEDDED
+        || tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_UDI_EMBEDDED
+}
+
+pub fn external_display_count() -> u32 {
+    let mut path_count = 0u32;
+    let mut mode_count = 0u32;
+    let rc = unsafe {
+        GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut path_count, &mut mode_count)
+    };
+    if rc != 0 || path_count == 0 {
+        return 0;
+    }
+
+    let mut paths: Vec<DISPLAYCONFIG_PATH_INFO> =
+        vec![unsafe { std::mem::zeroed() }; path_count as usize];
+    let mut modes: Vec<DISPLAYCONFIG_MODE_INFO> =
+        vec![unsafe { std::mem::zeroed() }; mode_count as usize];
+
+    let qrc = unsafe {
+        QueryDisplayConfig(
+            QDC_ONLY_ACTIVE_PATHS,
+            &mut path_count,
+            paths.as_mut_ptr(),
+            &mut mode_count,
+            modes.as_mut_ptr(),
+            null_mut(),
+        )
+    };
+    if qrc != 0 {
+        return 0;
+    }
+
+    let mut seen_targets = BTreeSet::new();
+    let mut external_count = 0u32;
+    for p in paths.iter().take(path_count as usize) {
+        if p.targetInfo.targetAvailable == 0 {
+            continue;
+        }
+        let key = (
+            p.targetInfo.adapterId.HighPart,
+            p.targetInfo.adapterId.LowPart,
+            p.targetInfo.id,
+        );
+        if seen_targets.insert(key) && !is_internal_output_technology(p.targetInfo.outputTechnology) {
+            external_count += 1;
+        }
+    }
+    external_count
+}
+
+pub fn has_external_display() -> bool {
+    external_display_count() > 0
 }
