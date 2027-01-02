@@ -1,6 +1,6 @@
 [package]
 name = "poweropt"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2021"
 description = "Lightweight native Windows 11 utility for display refresh rates, HDR, power plans, CPU boost, max CPU state, brightness & Battery Saver."
 license-file = "../LICENSE"

@@ -57,7 +57,7 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq "tag") {
             $ver = $env:GITHUB_REF_NAME.TrimStart('v')
           } else {
-            $ver = "2.1.0"
+            $ver = "2.2.0"
           }
           echo "version=$ver" >> $env:GITHUB_OUTPUT
 
